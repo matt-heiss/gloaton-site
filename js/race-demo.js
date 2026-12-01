@@ -1,0 +1,323 @@
+// "On your wrist": a working HybridSplits race on the watch. The screens are drawn here, in the
+// app's layout, from a small race model: press to start and for every transition, turn the crown
+// for Splits and Totals, undo a press. Race time runs fast, so each segment's target comes up in
+// a few seconds; once you're past it, time slows so you can catch up. Nothing leaves the page.
+(() => {
+  const section = document.querySelector(".demo");
+  if (!section) return;
+  const root = document.documentElement;
+  const screen = section.querySelector(".screen");
+  const strip = section.querySelector(".demo-strip");
+  const STATIONS = ["SkiErg", "Sled Push", "Sled Pull", "Burpee Broad Jumps", "Row", "Farmers Carry", "Sandbag Lunges", "Wall Balls"];
+  const GOAL = 5100; // 1:25:00
+  const REAL = { r: 5, s: 4.5, x: 2.5 }; // seconds on screen until each kind of segment hits its target
+  const FORM = [1.0, 1.02, 1.07, 0.99, 1.05, 0.95, 1.01, 1.03]; // how each run goes against the plan's pace
+  const BASE_HR = { r: 166, s: 173, x: 158 };
+
+  // The race: 31 segments read from the strip, scaled so the plan comes to the goal.
+  const raw = [...strip.children].map((b) => ({ b, kind: b.classList[0], w: Number(b.style.getPropertyValue("--t")) }));
+  const scale = GOAL / raw.reduce((s, x) => s + x.w, 0);
+  let runs = 0, stations = 0, roxes = 0;
+  const SEGS = raw.map((x, k) => {
+    const seg = { ...x, t: Math.round(x.w * scale) };
+    if (x.kind === "r") { seg.runNo = ++runs; seg.name = `Run ${runs}`; seg.label = `RUN ${runs}/8`; }
+    else if (x.kind === "s") { seg.name = STATIONS[stations++]; seg.label = seg.name.toUpperCase(); }
+    else {
+      const into = raw[k - 1].kind === "r";
+      roxes++;
+      seg.name = into ? "Roxzone" : "Roxzone Out";
+      seg.row = `Roxzone ${roxes}`;
+      seg.label = into ? "ROXZONE IN" : "ROXZONE OUT";
+    }
+    return seg;
+  });
+  SEGS[SEGS.length - 1].t += GOAL - SEGS.reduce((s, x) => s + x.t, 0);
+  const planAt = [0];
+  SEGS.forEach((s) => planAt.push(planAt[planAt.length - 1] + s.t));
+
+  // Formatting, like the watch.
+  const pad = (n) => String(Math.floor(n)).padStart(2, "0");
+  const clockTime = (s) => { s = Math.max(0, Math.floor(s)); return s >= 3600 ? `${Math.floor(s / 3600)}:${pad((s % 3600) / 60)}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+  const paceText = (s) => `${Math.floor(s / 60)}'${pad(s % 60)}"`;
+  const signed = (d) => (Math.abs(d) < 1 ? "±0:00" : (d > 0 ? "+" : "−") + clockTime(Math.abs(d)));
+  const timeOfDay = () => { const n = new Date(); return `${n.getHours() % 12 || 12}:${pad(n.getMinutes())}`; };
+
+  // The watch screens.
+  const mini = SEGS.map((s) => `<i class="${s.kind}" style="--t:${s.w}"></i>`).join("");
+  const ui = document.createElement("div");
+  ui.className = "wui";
+  ui.setAttribute("aria-hidden", "true");
+  ui.innerHTML = `
+    <div class="wv wv-start on">
+      <div class="w-top"><span class="w-clock"></span><span class="w-info">i</span></div>
+      <div class="ws-title">HybridSplits</div>
+      <div class="ws-card">
+        <div class="ws-plan">SINGLES · OPEN MEN <span>›</span></div>
+        <div class="ws-goal"><small>GOAL</small><b>1:25:00</b></div>
+        <div class="w-strip">${mini}</div>
+        <div class="ws-meta">32 presses<br>From iPhone</div>
+      </div>
+      <button class="ws-start" type="button" tabindex="-1" data-act="press">Start</button>
+    </div>
+    <div class="wv wv-live">
+      <div class="w-top"><span class="w-phase"><i></i><span data-f="phase"></span></span><span class="w-clock"></span></div>
+      <div class="wl-time" data-f="seg">0:00</div>
+      <div class="wl-mid wl-run"><b data-f="pace">--'--"</b><small>/KM</small></div>
+      <div class="wl-mid wl-rox"><small>NEXT →</small><b data-f="next"></b></div>
+      <div class="wl-mid wl-station"><div><b data-f="left"></b><small data-f="leftWord">LEFT</small></div><div class="wl-bar"><i data-f="bar"></i></div></div>
+      <div class="wl-nudge"><b data-f="nudgeTitle"></b><span data-f="nudgeText"></span></div>
+      <div class="wl-delta" data-f="delta"></div>
+      <div class="w-strip">${mini}</div>
+      <button class="wl-next" type="button" tabindex="-1" data-act="next">Next · <span data-f="nextBtn"></span></button>
+      <div class="w-dots"><i></i><i class="on"></i><i></i></div>
+    </div>
+    <div class="wv wv-splits">
+      <div class="w-top"><span class="w-phase"><i></i>SPLITS</span><span class="w-clock"></span></div>
+      <div class="wsp-rows" data-f="rows"></div>
+      <div class="w-dots"><i class="on"></i><i></i><i></i></div>
+    </div>
+    <div class="wv wv-totals">
+      <div class="w-top"><span class="w-phase"><i></i><span data-f="totalsTitle">TOTALS</span></span><span class="w-clock"></span></div>
+      <div class="wt-time" data-f="race">0:00</div>
+      <div class="w-strip">${mini}</div>
+      <dl class="wt-grid">
+        <div><dt data-f="estLabel">EST FINISH</dt><dd data-f="est"></dd></div>
+        <div><dt>HEART RATE</dt><dd data-f="hr"></dd></div>
+        <div><dt>RUNS</dt><dd data-f="runs"></dd></div>
+        <div><dt>STATIONS</dt><dd data-f="stations"></dd></div>
+        <div><dt>ROXZONE</dt><dd data-f="roxzone"></dd></div>
+        <div><dt>AVG RUN /KM</dt><dd data-f="avg"></dd></div>
+        <div><dt>CURRENT PACE</dt><dd data-f="cur"></dd></div>
+        <div><dt>SEGMENT</dt><dd data-f="segNo"></dd></div>
+      </dl>
+      <div class="w-dots"><i></i><i></i><i class="on"></i></div>
+    </div>`;
+  screen.append(ui);
+  section.classList.add("is-live");
+
+  const f = {};
+  ui.querySelectorAll("[data-f]").forEach((el) => (f[el.dataset.f] = el));
+  const views = { start: ui.querySelector(".wv-start"), live: ui.querySelector(".wv-live"), splits: ui.querySelector(".wv-splits"), totals: ui.querySelector(".wv-totals") };
+  const miniStrips = [...ui.querySelectorAll(".w-strip")].map((s) => [...s.children]);
+  const clocks = [...ui.querySelectorAll(".w-clock")];
+  const set = (el, text) => { if (el._v !== text) { el._v = text; el.textContent = text; } };
+
+  // Outside the watch.
+  const pressLabel = section.querySelector("[data-press-label]");
+  const status = section.querySelector("[data-status]");
+  const undoBtn = section.querySelector("[data-undo]");
+  const restartBtn = section.querySelector("[data-restart]");
+  const action = section.querySelector(".action-btn"), crown = section.querySelector(".crown");
+  const bigBlocks = [...strip.children];
+
+  // State.
+  let phase = "ready", i = 0, T = 0, presses = [], view = "live", nudge = null, nudged = new Set();
+  let hr = 150, hrSum = 0, hrN = 0, hrMax = 0, finalT = 0, onScreen = false, last = 0;
+
+  const elapsed = () => T - presses[i];
+  const deltaNow = () => {
+    if (phase === "finished") return finalT - GOAL;
+    const seg = SEGS[i];
+    return presses[i] - planAt[i] + Math.max(0, elapsed() - seg.t);
+  };
+  const runPace = (seg) => Math.round(seg.t * FORM[seg.runNo - 1] * (1 + 0.008 * Math.sin(T / 23)));
+  const deltaHTML = (d) => Math.abs(d) < 1 ? '<span class="dw">ON TARGET</span>'
+    : `<span class="da">${d > 0 ? "▼" : "▲"}</span><b>${clockTime(Math.abs(d))}</b><span class="dw">${d > 0 ? "BEHIND" : "AHEAD"}</span>`;
+  const lit = (name) => {
+    const c = section.querySelector(`[data-callout="${name}"]`);
+    if (!c) return;
+    c.classList.remove("lit");
+    void c.offsetWidth;
+    c.classList.add("lit");
+    clearTimeout(c._t);
+    c._t = setTimeout(() => c.classList.remove("lit"), 1400);
+  };
+  const showView = (name) => Object.entries(views).forEach(([k, el]) => el.classList.toggle("on", k === name));
+
+  // Paint the parts that change on a press: strips, splits, labels outside the watch.
+  const paintPress = () => {
+    const done = phase === "finished" ? SEGS.length : phase === "racing" ? i : -1;
+    const paint = (blocks) => blocks.forEach((b, k) => {
+      b.classList.toggle("done", k < done);
+      b.classList.toggle("now", phase === "racing" && k === i);
+    });
+    miniStrips.forEach(paint);
+    paint(bigBlocks);
+    section.classList.toggle("started", phase !== "ready");
+    undoBtn.disabled = phase === "ready";
+    restartBtn.hidden = phase === "ready";
+    if (phase === "ready") {
+      pressLabel.textContent = "Start the race";
+      status.innerHTML = "Ready · Press <b>0</b> of 32";
+    } else if (phase === "finished") {
+      pressLabel.textContent = "Race again";
+      const d = finalT - GOAL;
+      status.innerHTML = `Finished in <b>${clockTime(finalT)}</b> · ${Math.abs(d) < 1 ? "on target" : `${clockTime(Math.abs(d))} ${d > 0 ? "behind" : "ahead of"} goal`}`;
+    } else {
+      const seg = SEGS[i], next = SEGS[i + 1];
+      pressLabel.textContent = next ? `Next: ${next.name}` : "Press to finish";
+      status.innerHTML = `${seg.name} · Press <b>${i + 1}</b> of 32`;
+      views.live.dataset.kind = seg.kind;
+      views.live.dataset.next = next ? next.kind : "f";
+      set(f.phase, seg.label);
+      set(f.nextBtn, next ? next.name : "Finish");
+      if (seg.kind === "x") {
+        set(f.next, next.kind === "r" ? `RUN ${next.runNo}` : next.name.toUpperCase());
+        f.next.style.setProperty("--len", String(f.next.textContent.length));
+      }
+    }
+    // Splits, newest first.
+    const rows = [];
+    for (let k = Math.min(done, SEGS.length) - 1; k >= 0 && rows.length < 5; k--) {
+      const s = SEGS[k], took = presses[k + 1] - presses[k];
+      const d = took - s.t, cls = Math.abs(d) < 1 ? "" : d > 0 ? "bad" : "good";
+      rows.push(`<div class="wsp-row ${s.kind}"><i></i><span>${s.row || s.name}</span><b>${clockTime(took)}</b><em class="${cls}">${signed(d)}</em></div>`);
+    }
+    f.rows.innerHTML = rows.length ? rows.join("") : '<p class="wsp-empty">Splits appear here as you race.</p>';
+  };
+
+  // Paint the parts that tick.
+  const paintTick = () => {
+    const tod = timeOfDay();
+    clocks.forEach((c) => set(c, tod));
+    if (phase === "ready") return;
+    const d = deltaNow();
+    if (phase === "racing") {
+      const seg = SEGS[i], el = elapsed();
+      set(f.seg, clockTime(el));
+      if (seg.kind === "r") set(f.pace, paceText(runPace(seg)));
+      if (seg.kind === "s") {
+        const left = seg.t - el;
+        set(f.left, clockTime(Math.abs(left)));
+        set(f.leftWord, left >= 0 ? "LEFT" : "OVER");
+        views.live.classList.toggle("over", left < 0);
+        f.bar.style.width = Math.min(100, (el / seg.t) * 100) + "%";
+      }
+      const html = deltaHTML(d);
+      if (f.delta._v !== html) { f.delta._v = html; f.delta.innerHTML = html; }
+      f.delta.dataset.state = Math.abs(d) < 1 ? "on" : d > 0 ? "behind" : "ahead";
+      // A pacing nudge partway through a run that's off the plan's pace.
+      if (seg.kind === "r" && !nudged.has(i) && el > seg.t * 0.4 && Math.abs(FORM[seg.runNo - 1] - 1) > 0.035) {
+        nudged.add(i);
+        const slow = FORM[seg.runNo - 1] > 1;
+        nudge = { until: performance.now() + 2600 };
+        set(f.nudgeTitle, slow ? "SPEED UP" : "EASE OFF");
+        set(f.nudgeText, `${paceText(runPace(seg))} /km · aim ${paceText(seg.t)}`);
+        views.live.dataset.nudge = slow ? "slow" : "fast";
+        lit("nudge");
+      }
+      if (nudge && performance.now() > nudge.until) { nudge = null; delete views.live.dataset.nudge; }
+    }
+    // Totals.
+    const raceT = phase === "finished" ? finalT : T;
+    set(f.race, clockTime(raceT));
+    set(f.totalsTitle, phase === "finished" ? "FINISHED" : "TOTALS");
+    set(f.estLabel, phase === "finished" ? "VS GOAL" : "EST FINISH");
+    set(f.est, phase === "finished" ? signed(d) : clockTime(GOAL + d));
+    let byKind = { r: 0, s: 0, x: 0 }, runDist = 0;
+    const upTo = phase === "finished" ? SEGS.length : i;
+    for (let k = 0; k < upTo; k++) {
+      byKind[SEGS[k].kind] += presses[k + 1] - presses[k];
+      if (SEGS[k].kind === "r") runDist += 1;
+    }
+    if (phase === "racing") {
+      const seg = SEGS[i];
+      byKind[seg.kind] += elapsed();
+      if (seg.kind === "r") runDist += Math.min(1, elapsed() / runPace(seg));
+    }
+    set(f.runs, clockTime(byKind.r));
+    set(f.stations, clockTime(byKind.s));
+    set(f.roxzone, clockTime(byKind.x));
+    set(f.avg, runDist > 0.05 ? paceText(Math.round(byKind.r / runDist)) : `--'--"`);
+    set(f.cur, phase === "racing" && SEGS[i].kind === "r" ? paceText(runPace(SEGS[i])) : `--'--"`);
+    set(f.segNo, phase === "finished" ? "31/31" : `${i + 1}/31`);
+    set(f.hr, phase === "finished" ? `${Math.round(hrSum / Math.max(1, hrN))} avg` : String(Math.round(hr)));
+  };
+
+  const setView = (name) => {
+    view = name;
+    if (phase === "ready") showView("start");
+    else if (phase === "finished") showView(view === "splits" ? "splits" : "totals");
+    else showView(view);
+  };
+
+  // Controls.
+  const press = (from) => {
+    if (phase === "finished") { restart(); return; }
+    if (phase === "ready") {
+      phase = "racing"; i = 0; T = 0; presses = [0]; nudged = new Set(); hrSum = hrN = hrMax = 0;
+    } else {
+      presses.push(T);
+      i++;
+      nudge = null;
+      delete views.live.dataset.nudge;
+      if (i >= SEGS.length) { phase = "finished"; finalT = T; i = SEGS.length - 1; }
+    }
+    action.classList.add("pressed");
+    setTimeout(() => action.classList.remove("pressed"), 140);
+    if (navigator.vibrate) navigator.vibrate(12);
+    lit(from === "tap" ? "tap" : "action");
+    view = phase === "finished" ? "totals" : "live";
+    paintPress();
+    paintTick();
+    setView(view);
+    screen.classList.remove("flash");
+    void screen.offsetWidth;
+    screen.classList.add("flash");
+  };
+  const undo = () => {
+    if (phase === "ready") return;
+    lit("undo");
+    if (phase === "finished") { phase = "racing"; T = finalT; i = SEGS.length - 1; presses.pop(); }
+    else if (i === 0) { restart(); return; }
+    else { presses.pop(); i--; }
+    nudge = null;
+    delete views.live.dataset.nudge;
+    view = "live";
+    paintPress(); paintTick(); setView(view);
+  };
+  const restart = () => {
+    phase = "ready"; i = 0; T = 0; presses = []; view = "live"; nudge = null;
+    delete views.live.dataset.nudge;
+    paintPress(); paintTick(); setView(view);
+  };
+  const turn = () => {
+    lit("crown");
+    crown.classList.remove("turned");
+    void crown.offsetWidth;
+    crown.classList.add("turned");
+    if (phase === "ready") return;
+    const order = phase === "finished" ? ["totals", "splits"] : ["live", "splits", "totals"];
+    setView(order[(order.indexOf(view) + 1) % order.length]);
+  };
+
+  section.querySelectorAll("[data-press]").forEach((b) => b.addEventListener("click", () => press()));
+  section.querySelectorAll("[data-crown]").forEach((b) => b.addEventListener("click", turn));
+  undoBtn.addEventListener("click", undo);
+  restartBtn.addEventListener("click", restart);
+  ui.addEventListener("click", (e) => {
+    const act = e.target.closest("[data-act]");
+    if (act) press(act.dataset.act === "next" ? "tap" : undefined);
+  });
+  screen.addEventListener("dblclick", (e) => { if (!e.target.closest("[data-act]")) press("tap"); });
+  section.querySelector(".hot-crown").addEventListener("wheel", (e) => { e.preventDefault(); turn(); }, { passive: false });
+
+  // The clock: time moves only while the race is running, on screen, and not paused.
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; last = 0; }).observe(section);
+  const frame = (t) => {
+    const dt = last ? Math.min(t - last, 100) / 1000 : 0;
+    last = t;
+    if (onScreen && phase === "racing" && !document.hidden && !root.classList.contains("paused")) {
+      const seg = SEGS[i];
+      T += dt * (elapsed() < seg.t ? seg.t / REAL[seg.kind] : 3);
+      hr += ((BASE_HR[seg.kind] + 4 * Math.sin(T / 31)) - hr) * Math.min(1, dt * 0.8);
+      hrSum += hr; hrN++; hrMax = Math.max(hrMax, hr);
+    }
+    if (onScreen) paintTick();
+    requestAnimationFrame(frame);
+  };
+  paintPress();
+  paintTick();
+  setView("live");
+  requestAnimationFrame(frame);
+})();

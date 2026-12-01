@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- GitHub Pages serves this for every path without a file: shared links (/u/, /r/, /e/) opened
+     without the app, and pages that don't exist. data-store works as in index.html. -->
+<html lang="en" data-store="soon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://toolbox.marketingtools.apple.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-itunes-app" content="app-id=6840206697">
+  <title>HybridSplits</title>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" href="/img/favicon-64.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/home.css">
+  <script src="/js/link.js" defer></script>
+  <script src="/js/site.js" defer></script>
+  <style>
+    .link-page { min-height: calc(100vh - 61px); min-height: calc(100dvh - 61px); display: grid; place-items: center; padding: 48px 20px; }
+    .link-card { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 36px 30px; }
+    .link-card section { padding: 0; }
+    .link-card h1 { font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 750; margin: 0 0 10px; }
+    .link-card p { margin: 0 0 14px; color: var(--muted); }
+    .link-card ol { margin: 0 0 14px; padding-left: 22px; color: var(--muted); }
+    .link-card li { margin-bottom: 4px; }
+    .link-card strong { color: var(--text); font-weight: 600; }
+    .code {
+      display: block; margin: 20px 0; padding: 16px; border-radius: 14px; background: #000; border: 1px solid var(--line);
+      font: 600 28px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 3px; text-align: center; color: var(--time);
+    }
+    .get { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .get h2 { font-size: 17px; letter-spacing: 0; font-weight: 650; margin: 0 0 6px; }
+    .get .store { margin-top: 16px; }
+    .get .store-badge img { height: 48px; }
+    .get .store-soon { padding: 11px 18px; font-size: 15px; }
+    .small-links { margin-top: 22px; font-size: 14px; color: var(--faint); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .small-links a { color: var(--faint); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/img/icon-256.png" alt="" width="32" height="32">HybridSplits</a>
+      <nav class="nav-links" aria-label="Main"><a class="keep" href="/support">Support</a></nav>
+      <a class="pill" href="/#download" data-magnetic>Get the app</a>
+    </div>
+  </header>
+
+  <main class="link-page">
+    <div class="link-card">
+      <!-- Shown for /e/<code>: an event invite. -->
+      <section id="event" hidden>
+        <h1>You're invited to an event</h1>
+        <p>Join it in the HybridSplits iPhone app with this code:</p>
+        <span class="code" id="event-code"></span>
+        <ol>
+          <li>Open <strong>HybridSplits</strong>.</li>
+          <li>Go to <strong>Community › Events</strong>.</li>
+          <li>Tap <strong>Enter Code</strong> and type the code above.</li>
+        </ol>
+        <p>Or open this link on an iPhone that has HybridSplits, and it opens the event directly.</p>
+      </section>
+
+      <!-- Shown for /u/<handle>: a profile. -->
+      <section id="profile" hidden>
+        <h1 id="profile-title">A HybridSplits profile</h1>
+        <p>Open this link on an iPhone that has HybridSplits to see their profile.</p>
+      </section>
+
+      <!-- Shown for /r/<token>: a shared race. -->
+      <section id="race" hidden>
+        <h1>A shared race</h1>
+        <p>Open this link on an iPhone that has HybridSplits to see the race and its splits.</p>
+      </section>
+
+      <!-- Shown for anything else. -->
+      <section id="generic">
+        <h1>This page isn't here</h1>
+        <p>The link may be mistyped, or the page has moved. Links to profiles, races and events open in the HybridSplits app on iPhone.</p>
+        <p><a href="/">Go to the HybridSplits home page</a></p>
+      </section>
+
+      <div class="get">
+        <h2>Don't have HybridSplits yet?</h2>
+        <p>Race splits and pacing for hybrid fitness races, on Apple Watch and iPhone. Free.</p>
+        <div class="store">
+          <a class="store-badge" href="https://apps.apple.com/app/id6840206697"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" width="145" height="48"></a>
+          <span class="store-soon">Coming soon to the App Store</span>
+        </div>
+      </div>
+
+      <div class="small-links">
+        <a href="/">Home</a>
+        <a href="/support">Support</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Community Terms</a>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>
