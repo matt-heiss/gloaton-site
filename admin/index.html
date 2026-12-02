@@ -1,0 +1,312 @@
+<!doctype html>
+<!-- The HybridSplits admin dashboard. The page holds no secrets: the key below admin.js uses is the
+     project's public publishable key, and every number and every send goes through database
+     functions that check the signed-in account is an admin (supabase/migrations/*_admin_dashboard.sql
+     in the HybridSplits repo). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://cbicbhwrllnuhwlzewby.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <title>HybridSplits admin</title>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <noscript><p class="gate-note">The admin dashboard needs JavaScript.</p></noscript>
+
+  <!-- Signing in: email, then the code from the email. -->
+  <div id="gate" class="gate" hidden>
+    <div class="gate-card">
+      <img src="/img/icon-256.png" alt="" width="56" height="56">
+      <h1>HybridSplits admin</h1>
+      <form id="email-form" class="stack">
+        <label class="field">Email
+          <input id="email" type="email" autocomplete="email" required spellcheck="false">
+        </label>
+        <button class="primary" type="submit">Email me a code</button>
+      </form>
+      <form id="code-form" class="stack" hidden>
+        <p>Enter the code sent to <strong id="sent-to"></strong>.</p>
+        <label class="field">Code
+          <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required>
+        </label>
+        <button class="primary" type="submit">Sign in</button>
+        <button class="plain" type="button" id="code-back">Use another email</button>
+      </form>
+      <div id="denied" class="stack" hidden>
+        <p><strong id="denied-who"></strong> isn’t an admin account.</p>
+        <button class="primary" type="button" data-sign-out>Sign out</button>
+      </div>
+      <p id="gate-msg" class="gate-msg" role="status"></p>
+    </div>
+  </div>
+
+  <div id="app" hidden>
+    <header class="bar">
+      <div class="bar-in">
+        <a class="brand" href="#overview"><img src="/img/icon-256.png" alt="" width="26" height="26">Admin</a>
+        <nav class="tabs" aria-label="Sections">
+          <a href="#overview">Overview</a>
+          <a href="#growth">Growth</a>
+          <a href="#calendar">Calendar</a>
+          <a href="#breakdowns">Breakdowns</a>
+          <a href="#people">People</a>
+          <a href="#send">Send</a>
+          <a href="#lists">Lists</a>
+        </nav>
+        <div class="who"><span id="who"></span><button class="plain" type="button" data-sign-out>Sign out</button></div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <!-- Overview -->
+      <section id="tab-overview" class="tab" hidden>
+        <div class="head">
+          <h1>Overview</h1>
+          <span class="muted small" id="overview-asof"></span>
+          <button class="ghost" type="button" data-refresh="overview">Refresh</button>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <div class="grid2">
+          <div class="card" id="mini-signups"></div>
+          <div class="card" id="mini-workouts"></div>
+        </div>
+      </section>
+
+      <!-- Growth -->
+      <section id="tab-growth" class="tab" hidden>
+        <div class="head"><h1>Growth</h1></div>
+        <div class="filters">
+          <label class="field inline">Metric <select id="g-metric"></select></label>
+          <div class="seg" id="g-range" role="group" aria-label="Range">
+            <button type="button" data-v="30">30 days</button>
+            <button type="button" data-v="90">90 days</button>
+            <button type="button" data-v="365">1 year</button>
+            <button type="button" data-v="all">All</button>
+          </div>
+          <div class="seg" id="g-bucket" role="group" aria-label="Group by">
+            <button type="button" data-v="day">Day</button>
+            <button type="button" data-v="week">Week</button>
+            <button type="button" data-v="month">Month</button>
+          </div>
+          <div class="seg" id="g-view" role="group" aria-label="Show">
+            <button type="button" data-v="period">Per period</button>
+            <button type="button" data-v="total">Running total</button>
+          </div>
+        </div>
+        <div class="card" id="g-chart"></div>
+      </section>
+
+      <!-- Calendar -->
+      <section id="tab-calendar" class="tab" hidden>
+        <div class="head"><h1>Calendar</h1></div>
+        <div class="filters">
+          <div class="seg" id="c-range" role="group" aria-label="Range">
+            <button type="button" data-v="next90">Next 3 months</button>
+            <button type="button" data-v="next180">Next 6 months</button>
+            <button type="button" data-v="next365">Next year</button>
+            <button type="button" data-v="past90">Past 3 months</button>
+            <button type="button" data-v="past365">Past year</button>
+          </div>
+          <div class="seg" id="c-bucket" role="group" aria-label="Group by">
+            <button type="button" data-v="week">Week</button>
+            <button type="button" data-v="month">Month</button>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card" id="c-events-chart"></div>
+          <div class="card" id="c-races-chart"></div>
+        </div>
+        <div class="card">
+          <h2>Races</h2>
+          <div class="scroll" id="c-races"></div>
+        </div>
+        <div class="card">
+          <h2>Events</h2>
+          <div class="scroll" id="c-events"></div>
+        </div>
+      </section>
+
+      <!-- Breakdowns -->
+      <section id="tab-breakdowns" class="tab" hidden>
+        <div class="head">
+          <h1>Breakdowns</h1>
+          <button class="ghost" type="button" data-refresh="breakdowns">Refresh</button>
+        </div>
+        <div class="grid2" id="breakdowns"></div>
+      </section>
+
+      <!-- People -->
+      <section id="tab-people" class="tab" hidden>
+        <div class="head"><h1>People</h1></div>
+        <div class="filters">
+          <label class="field inline grow">Search
+            <input id="p-search" type="search" placeholder="Handle, name, email or account id" spellcheck="false" autocomplete="off">
+          </label>
+          <div class="selection" id="p-selection" hidden>
+            <span id="p-selected"></span>
+            <select id="p-list-pick" aria-label="List"></select>
+            <button class="ghost" type="button" id="p-add-to-list">Add to list</button>
+          </div>
+        </div>
+        <p class="muted small" id="p-note"></p>
+        <div class="card flush"><div class="scroll" id="p-results"></div></div>
+      </section>
+
+      <!-- Send -->
+      <section id="tab-send" class="tab" hidden>
+        <div class="head"><h1>Send a notification</h1></div>
+        <div class="compose">
+          <div class="card stack" id="s-form">
+            <div>
+              <h2 class="label">Kind</h2>
+              <div class="seg wide" id="s-kind" role="group" aria-label="Kind">
+                <button type="button" data-v="message">Message</button>
+                <button type="button" data-v="update">Update</button>
+                <button type="button" data-v="announcement">Announcement</button>
+              </div>
+              <p class="note" id="s-kind-note"></p>
+            </div>
+
+            <div>
+              <h2 class="label">Who</h2>
+              <div id="s-person" class="stack" hidden>
+                <div id="s-person-chosen"></div>
+                <label class="field">Find a person
+                  <input id="s-person-search" type="search" placeholder="Handle, name or email" spellcheck="false" autocomplete="off">
+                </label>
+                <div id="s-person-results" class="picks"></div>
+              </div>
+              <div id="s-group" class="audience" hidden>
+                <label class="field">Entered in a race <select id="a-race"></select></label>
+                <label class="field">Event <select id="a-event"></select></label>
+                <fieldset class="field checks" id="a-rsvp" hidden>
+                  <legend>Who answered</legend>
+                  <label><input type="checkbox" value="going" checked> Going</label>
+                  <label><input type="checkbox" value="maybe" checked> Maybe</label>
+                  <label><input type="checkbox" value="declined"> Can’t go</label>
+                </fieldset>
+                <label class="field">Home <select id="a-place"></select></label>
+                <label class="field">Division
+                  <select id="a-division"><option value="">Any</option><option value="open">Open</option><option value="pro">Pro</option></select>
+                </label>
+                <label class="field">Category
+                  <select id="a-category"><option value="">Any</option><option value="men">Men</option><option value="women">Women</option></select>
+                </label>
+                <label class="field">Joined in the last … days <input id="a-joined" type="number" min="1" max="9999" placeholder="Any"></label>
+                <label class="field">Not used the app for … days <input id="a-inactive" type="number" min="1" max="9999" placeholder="Any"></label>
+                <label class="field">App version older than <input id="a-version" placeholder="e.g. 1.2" pattern="[0-9]+(\.[0-9]+){0,2}" spellcheck="false"></label>
+                <label class="field">On a list <select id="a-list"></select></label>
+              </div>
+              <p class="reach" id="s-reach" aria-live="polite"></p>
+            </div>
+
+            <div class="stack tight">
+              <h2 class="label">Notification</h2>
+              <label class="field"><span class="field-top">Title <span class="count" id="s-title-count"></span></span>
+                <input id="s-title" maxlength="120" autocomplete="off">
+              </label>
+              <label class="field"><span class="field-top">Message <span class="count" id="s-body-count"></span></span>
+                <textarea id="s-body" maxlength="240" rows="3"></textarea>
+              </label>
+              <label class="field">Tapping it opens
+                <select id="s-link">
+                  <option value="">The app</option>
+                  <option value="event_id">An event</option>
+                  <option value="user_id">A person’s profile</option>
+                  <option value="thread_id">A post</option>
+                </select>
+              </label>
+              <label class="field" id="s-link-event-field" hidden>Event <select id="s-link-event"></select></label>
+              <label class="field" id="s-link-id-field" hidden><span id="s-link-id-label">Id</span>
+                <input id="s-link-id" placeholder="00000000-0000-0000-0000-000000000000" spellcheck="false" autocomplete="off">
+              </label>
+            </div>
+          </div>
+
+          <div class="side stack">
+            <div class="lock" aria-label="Preview">
+              <div class="lock-note">
+                <img src="/img/icon-256.png" alt="" width="38" height="38">
+                <div class="lock-text">
+                  <div class="lock-top"><strong id="pv-title">Title</strong><span>now</span></div>
+                  <div id="pv-body" class="lock-body">Message</div>
+                </div>
+              </div>
+            </div>
+            <p class="muted small">Released apps (1.0.1, 1.1) show messages and updates and open the app when tapped. Links and announcements need 1.2.</p>
+            <button class="ghost" type="button" id="s-test">Send test to me</button>
+            <button class="primary" type="button" id="s-send" disabled>Send</button>
+            <p class="small" id="s-result" role="status"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="head small-head">
+            <h2>Sent</h2>
+            <button class="ghost" type="button" data-refresh="history">Refresh</button>
+          </div>
+          <div class="scroll" id="s-history"></div>
+        </div>
+      </section>
+
+      <!-- Lists -->
+      <section id="tab-lists" class="tab" hidden>
+        <div class="head">
+          <h1>Lists</h1>
+          <button class="ghost" type="button" id="l-new">New list</button>
+        </div>
+        <div class="lists">
+          <div class="card flush" id="l-index"></div>
+          <div class="card stack" id="l-editor" hidden>
+            <label class="field">Name <input id="l-name" maxlength="60" autocomplete="off"></label>
+            <div>
+              <h2 class="label">Members <span class="muted" id="l-count"></span></h2>
+              <div class="scroll" id="l-members"></div>
+            </div>
+            <label class="field">Add people
+              <input id="l-search" type="search" placeholder="Handle, name or email" spellcheck="false" autocomplete="off">
+            </label>
+            <div id="l-results" class="picks"></div>
+            <div class="row">
+              <button class="primary" type="button" id="l-save">Save</button>
+              <button class="ghost" type="button" id="l-send">Send to this list</button>
+              <span class="grow"></span>
+              <button class="danger" type="button" id="l-delete">Delete list</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="person" class="sheet">
+    <div class="sheet-head">
+      <h2 id="person-name"></h2>
+      <button class="plain" type="button" data-close>Close</button>
+    </div>
+    <dl class="facts" id="person-facts"></dl>
+    <div class="row">
+      <button class="primary" type="button" id="person-message">Send a message</button>
+      <select id="person-list" aria-label="List"></select>
+      <button class="ghost" type="button" id="person-add">Add to list</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirm" class="sheet small-sheet">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="row end">
+      <button class="ghost" type="button" data-close>Cancel</button>
+      <button class="primary" type="button" id="confirm-ok">OK</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
