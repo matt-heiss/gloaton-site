@@ -2,12 +2,17 @@
 <!-- The HybridSplits admin dashboard. The page holds no secrets: the key below admin.js uses is the
      project's public publishable key, and every number and every send goes through database
      functions that check the signed-in account is an admin (supabase/migrations/*_admin_dashboard.sql
-     in the HybridSplits repo). -->
+     in the HybridSplits repo).
+     The apple-mapkit.com sources and 'wasm-unsafe-eval' are for MapKit JS, which shows gym names
+     and their map (admin.js, MAPKIT_TOKEN); Apple lists them under "Implement a Content Security
+     Policy" in "Loading the latest version of MapKit JS". MapKit also adds its own <style> elements.
+     Apple's example lets those in with a nonce made for each request, which a static page can't do,
+     so style-src-elem allows inline <style> elements instead; style="" attributes stay blocked. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://cbicbhwrllnuhwlzewby.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.apple-mapkit.com 'wasm-unsafe-eval'; style-src 'self'; style-src-elem 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.apple-mapkit.com; connect-src https://cbicbhwrllnuhwlzewby.supabase.co https://*.apple-mapkit.com blob:; worker-src https://*.apple-mapkit.com blob:; frame-src https://*.apple-mapkit.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="light dark">
@@ -56,6 +61,8 @@
           <a href="#calendar">Calendar</a>
           <a href="#breakdowns">Breakdowns</a>
           <a href="#people">People</a>
+          <a href="#gyms">Gyms<span class="nav-count" id="nav-gyms" hidden></span></a>
+          <a href="#coaches">Coaches<span class="nav-count" id="nav-coaches" hidden></span></a>
           <a href="#send">Send</a>
           <a href="#lists">Lists</a>
         </nav>
@@ -72,6 +79,10 @@
           <button class="ghost" type="button" data-refresh="overview">Refresh</button>
         </div>
         <div class="tiles" id="tiles"></div>
+        <div id="tiles-2-box" class="stack tight" hidden>
+          <h2 class="label">Gyms and coaches</h2>
+          <div class="tiles" id="tiles-2"></div>
+        </div>
         <div class="grid2">
           <div class="card" id="mini-signups"></div>
           <div class="card" id="mini-workouts"></div>
@@ -156,6 +167,90 @@
         </div>
         <p class="muted small" id="p-note"></p>
         <div class="card flush"><div class="scroll" id="p-results"></div></div>
+      </section>
+
+      <!-- Gyms -->
+      <section id="tab-gyms" class="tab" hidden>
+        <div class="head">
+          <h1>Gyms</h1>
+          <button class="ghost" type="button" data-refresh="gyms">Refresh</button>
+        </div>
+        <p class="names-note small" id="names-note" hidden></p>
+        <div class="with-map" id="gyms-layout">
+          <div class="stack">
+            <div class="card">
+              <div class="head small-head">
+                <h2>Claims</h2>
+                <div class="seg" id="gc-status" role="group" aria-label="Claims">
+                  <button type="button" data-v="pending">Waiting</button>
+                  <button type="button" data-v="approved">Approved</button>
+                  <button type="button" data-v="declined">Declined</button>
+                </div>
+              </div>
+              <p class="chart-note">Someone asking to run a gym’s page. Check them against the gym: an email at the gym’s own domain, or their name on its website. Waiting ones are oldest first; decided ones go after 90 days.</p>
+              <div class="items" id="gc-list"></div>
+            </div>
+            <div class="card flush">
+              <div class="pad stack tight">
+                <div class="head small-head">
+                  <h2>All gyms</h2>
+                  <div class="seg" id="g-filter" role="group" aria-label="Show">
+                    <button type="button" data-v="all">All</button>
+                    <button type="button" data-v="managed">Managed</button>
+                    <button type="button" data-v="hidden">Hidden</button>
+                  </div>
+                </div>
+                <label class="field">Search
+                  <input id="g-search" type="search" placeholder="Apple place ID, gym id, city or a manager’s @handle" spellcheck="false" autocomplete="off">
+                </label>
+                <p class="muted small" id="g-note"></p>
+              </div>
+              <div class="scroll" id="g-list"></div>
+            </div>
+          </div>
+          <aside class="map-side" id="gyms-map-side" hidden>
+            <div class="map" id="gyms-map" aria-label="Map of the gyms on this page"></div>
+            <p class="muted small">Gym names, addresses and the map come from Apple Maps, looked up by each gym’s place ID. Nothing from them is saved.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Coaches -->
+      <section id="tab-coaches" class="tab" hidden>
+        <div class="head">
+          <h1>Coaches</h1>
+          <button class="ghost" type="button" data-refresh="coaches">Refresh</button>
+        </div>
+        <div class="card">
+          <div class="head small-head">
+            <h2>Badge applications</h2>
+            <div class="seg" id="ca-status" role="group" aria-label="Applications">
+              <button type="button" data-v="pending">Waiting</button>
+              <button type="button" data-v="approved">Approved</button>
+              <button type="button" data-v="declined">Declined</button>
+              <button type="button" data-v="all">All</button>
+            </div>
+          </div>
+          <p class="chart-note">A coach asking for the Verified badge. Open their link and check the credential is listed there under their name: a certifying body’s directory or a gym’s staff page. Waiting ones are oldest first; decided ones go after 90 days.</p>
+          <div class="items" id="ca-list"></div>
+        </div>
+        <div class="card flush">
+          <div class="pad stack tight">
+            <div class="head small-head">
+              <h2>Coach sections</h2>
+              <div class="seg" id="co-filter" role="group" aria-label="Show">
+                <button type="button" data-v="verified">Verified</button>
+                <button type="button" data-v="all">All</button>
+                <button type="button" data-v="hidden">Hidden</button>
+              </div>
+            </div>
+            <label class="field">Search
+              <input id="co-search" type="search" placeholder="Handle, name, headline, badge or account id" spellcheck="false" autocomplete="off">
+            </label>
+            <p class="muted small" id="co-note"></p>
+          </div>
+          <div class="scroll" id="co-list"></div>
+        </div>
       </section>
 
       <!-- Send -->
@@ -305,6 +400,59 @@
       <button class="ghost" type="button" data-close>Cancel</button>
       <button class="primary" type="button" id="confirm-ok">OK</button>
     </div>
+  </dialog>
+
+  <!-- A decision or other change that needs a second look: what happens, an optional note, OK. -->
+  <dialog id="act" class="sheet">
+    <h2 id="act-title"></h2>
+    <div id="act-body" class="stack tight act-body"></div>
+    <div class="row end">
+      <button class="ghost" type="button" data-close>Cancel</button>
+      <button class="primary" type="button" id="act-ok">OK</button>
+    </div>
+  </dialog>
+
+  <dialog id="gym" class="sheet wide-sheet">
+    <div class="sheet-head">
+      <h2 id="gym-title"></h2>
+      <button class="plain" type="button" data-close>Close</button>
+    </div>
+    <div class="gym-sheet">
+      <dl class="facts" id="gym-facts"></dl>
+      <div class="map small-map" id="gym-map" aria-label="Map of this gym" hidden></div>
+    </div>
+    <div class="row" id="gym-actions"></div>
+  </dialog>
+
+  <dialog id="merge" class="sheet wide-sheet">
+    <div class="sheet-head">
+      <h2>Merge a duplicate gym</h2>
+      <button class="plain" type="button" data-close>Cancel</button>
+    </div>
+    <div id="merge-pick" class="stack tight">
+      <p>The duplicate, which goes away:</p>
+      <div id="merge-dup" class="chosen"></div>
+      <label class="field">Find the gym to keep
+        <input id="merge-search" type="search" placeholder="Apple place ID, gym id, city or a manager’s @handle" spellcheck="false" autocomplete="off">
+      </label>
+      <div id="merge-results" class="picks"></div>
+    </div>
+    <div id="merge-review" class="stack tight" hidden>
+      <div class="pair">
+        <div class="pair-side"><h2 class="label">Goes away</h2><div id="merge-from"></div></div>
+        <div class="pair-side"><h2 class="label">Keeps</h2><div id="merge-into"></div></div>
+      </div>
+      <p class="small">Its members, clubs, events, coaches, managers and claims move to the gym that stays, which keeps its own page text and takes the duplicate’s where it has none. Anyone picking the duplicate’s place ID later gets the gym that stays. <strong>This can’t be undone.</strong></p>
+      <label class="field">Note (optional; only moderators see it)
+        <textarea id="merge-note" maxlength="500" rows="2"></textarea>
+      </label>
+      <div class="row end">
+        <button class="ghost" type="button" id="merge-back">Back</button>
+        <button class="ghost" type="button" id="merge-swap">Swap them</button>
+        <button class="danger" type="button" id="merge-ok">Merge</button>
+      </div>
+    </div>
+    <div class="map small-map" id="merge-map" aria-label="Map of these gyms" hidden></div>
   </dialog>
 
   <div id="toast" class="toast" role="status" hidden></div>

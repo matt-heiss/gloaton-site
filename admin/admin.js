@@ -7,6 +7,12 @@
 
 const API = "https://cbicbhwrllnuhwlzewby.supabase.co";
 const KEY = "sb_publishable_9LLwJLgtcdIBtIZDHXa-VQ_OivgzZRf";
+// A MapKit JS token, made on Apple's developer site (Certificates, Identifiers & Profiles › Services
+// › Maps › Tokens: type MapKit JS, restricted to the domain gloaton.com). It goes in the page, like
+// KEY, so only ever paste a domain-restricted token here, never a private key. Gyms are stored by
+// Apple place ID only, so with a token the Gyms tab looks their names up and shows them on an Apple
+// map; while it's empty, gyms show by place ID with a link to Apple Maps.
+const MAPKIT_TOKEN = "";
 const SESSION_KEY = "hs-admin-session";
 const EMAIL_KEY = "hs-admin-email";
 // "All" on the Growth tab starts here: the month the backend went live.
@@ -200,11 +206,24 @@ const MESSAGES = {
   duplicate: "You sent this same notification less than 2 minutes ago.",
   not_found: "That list doesn’t exist any more.",
   bad_range: "That range is too long.",
+  note_too_long: "A note can be up to 500 characters.",
+  claim_not_pending: "Someone already decided that claim. Refresh to see it.",
+  gym_managers_are_18_plus: "Their profile says they’re under 18, and gym managers must be 18 or older. Decline it instead.",
+  not_gym_manager: "They aren’t a manager of that gym any more. Refresh to see.",
+  bad_merge: "Pick two different gyms that both still exist.",
+  application_not_found: "That application is gone. Refresh to see.",
+  already_decided: "Someone already decided that application. Refresh to see it.",
+  bad_credential_label: "The badge wording needs 1–120 characters.",
+  bad_months: "A badge lasts 1–24 months.",
+  coach_profile_not_found: "They have no coach section now, so there’s nothing to badge. Decline it instead.",
+  badge_not_found: "They don’t have a badge now. Refresh to see.",
   [SIGNED_OUT]: "You’ve been signed out. Sign in again.",
 };
 function explain(e) {
   const message = e?.message || String(e);
   if (MESSAGES[message]) return MESSAGES[message];
+  // PostgREST can't find a function: a dashboard change is out before its database update.
+  if (e?.code === "PGRST202") return "This needs a database update that isn’t live yet (admin_gyms_coaches).";
   if (e?.code === "23505" && /push_lists/.test(message)) return "There’s already a list with that name.";
   return message;
 }
@@ -272,7 +291,7 @@ for (const button of document.querySelectorAll("[data-sign-out]")) {
 
 async function enter() {
   try {
-    await rpc("admin_overview");
+    setNavCounts(await rpc("admin_overview"));
   } catch (e) {
     if (e.message === SIGNED_OUT) return showGate("email");
     if (e.message === "not_admin") {
@@ -289,7 +308,7 @@ async function enter() {
 
 // ── Tabs ─────────────────────────────────────────────────────────────────────────────────
 
-const TABS = ["overview", "growth", "calendar", "breakdowns", "people", "send", "lists"];
+const TABS = ["overview", "growth", "calendar", "breakdowns", "people", "gyms", "coaches", "send", "lists"];
 const LOADERS = {};
 const loaded = new Set();
 
@@ -361,6 +380,48 @@ function confirmDialog(title, text, okLabel, danger) {
     dialog.showModal();
   });
 }
+
+// A change that needs a second look: `body` says what happens and may hold fields; OK stays off
+// while `valid()` is false (checked on every input). Resolves true for OK.
+function actDialog({ title, body, okLabel, danger, valid }) {
+  const dialog = $("act");
+  const ok = $("act-ok");
+  $("act-title").textContent = title;
+  $("act-body").replaceChildren(...[body].flat(Infinity).filter(Boolean));
+  ok.textContent = okLabel;
+  ok.className = danger ? "danger" : "primary";
+  const check = () => { ok.disabled = valid ? !valid() : false; };
+  check();
+  dialog.returnValue = "";
+  return new Promise((resolve) => {
+    const onOk = () => { if (!ok.disabled) dialog.close("ok"); };
+    const onClose = () => {
+      ok.removeEventListener("click", onOk);
+      dialog.removeEventListener("input", check);
+      dialog.removeEventListener("close", onClose);
+      resolve(dialog.returnValue === "ok");
+    };
+    ok.addEventListener("click", onOk);
+    dialog.addEventListener("input", check);
+    dialog.addEventListener("close", onClose);
+    dialog.showModal();
+  });
+}
+
+// An optional note for actDialog: { el, value() }.
+function noteField(label, hint) {
+  const input = h("textarea", { maxlength: "500", rows: "2" });
+  return {
+    el: h("label", { class: "field" }, h("span", { class: "field-top" }, label, h("span", { class: "muted", text: hint || "" })), input),
+    value: () => input.value.trim() || null,
+    input,
+  };
+}
+
+// The notification a decision sends, as it will read.
+const willRead = (lead, text) => h("p", { class: "quote" }, h("span", { class: "muted", text: `${lead} ` }), `“${text}”`);
+
+const fact = (label, ...value) => [h("dt", { text: label }), h("dd", {}, ...value)];
 
 function table(columns, rows, options = {}) {
   if (!rows.length) return h("p", { class: "empty", text: options.empty || "Nothing here yet." });
@@ -574,9 +635,26 @@ LOADERS.overview = async () => {
     ["Open reports", o.open_reports, "Waiting for moderation"],
     ["Sent, 30 days", o.broadcasts_30d, "Notifications from here, not tests"],
   ];
-  $("tiles").replaceChildren(...tiles.map(([label, value, sub]) =>
-    h("div", { class: "tile" }, h("span", { class: "tile-label", text: label }),
-      h("span", { class: "tile-value", text: n(value) }), h("span", { class: "tile-sub", text: sub }))));
+  const tile = ([label, value, sub, link]) =>
+    h(link ? "a" : "div", { class: link ? "tile link" : "tile", href: link },
+      h("span", { class: "tile-label", text: label }),
+      h("span", { class: "tile-value", text: n(value) }), h("span", { class: "tile-sub", text: sub }));
+  $("tiles").replaceChildren(...tiles.map(tile));
+  // 2.0: the database update that adds these may not be live yet.
+  $("tiles-2-box").hidden = !("gyms" in o);
+  if ("gyms" in o) {
+    $("tiles-2").replaceChildren(...[
+      ["Gyms", o.gyms, o.hidden_gyms ? `${n(o.hidden_gyms)} hidden` : "Picked as a home gym or named by a club or event"],
+      ["Gyms with members", o.gyms_with_members, `${n(o.gyms_5_members)} with 5 or more`],
+      ["Managed gyms", o.managed_gyms, "With at least one manager"],
+      ["Gym claims waiting", o.pending_gym_claims, "Open the queue", "#gyms"],
+      ["Coach sections", o.coach_sections, o.hidden_coach_sections ? `${n(o.hidden_coach_sections)} hidden` : "On Community profiles"],
+      ["Verified coaches", o.verified_coaches, "With a badge that hasn’t ended"],
+      ["Coaching links", o.coach_links, `${plural(o.coaches_3_athletes, "coach has", "coaches have")} 3 or more athletes`],
+      ["Badge applications waiting", o.pending_coach_applications, "Open the queue", "#coaches"],
+    ].map(tile));
+  }
+  setNavCounts(o);
   $("overview-asof").textContent = `As of ${stamp.format(new Date(o.as_of))}`;
   for (const [box, data, title, unit] of [[$("mini-signups"), signups, "Sign-ups", "sign-ups"],
                                          [$("mini-workouts"), workouts, "Workouts", "workouts"]]) {
@@ -875,10 +953,16 @@ function renderPeople() {
 }
 
 let shownPerson = null;
+// Opens someone's details from anywhere they're named by account id.
+async function openProfile(userId) {
+  const [p] = await rpc("admin_find_users", { q: userId, page_size: 1 });
+  if (!p) throw new Error("That account doesn’t exist any more.");
+  known.set(p.user_id, p);
+  openPerson(p);
+}
 function openPerson(p) {
   shownPerson = p;
   $("person-name").textContent = personName(p);
-  const fact = (label, ...value) => [h("dt", { text: label }), h("dd", {}, ...value)];
   $("person-facts").replaceChildren(
     ...fact("Handle", p.handle ? `@${p.handle}` : "No Community profile"),
     ...fact("Email", p.email || "—"),
@@ -912,6 +996,653 @@ $("person-add").addEventListener("click", () => run(async () => {
   if (fresh) { known.set(fresh.user_id, fresh); openPerson(fresh); }
 }));
 
+// ── Queue counts on the tabs ─────────────────────────────────────────────────────────────
+
+function setNavCount(tab, count, what) {
+  const badge = $(`nav-${tab}`);
+  badge.hidden = !count;
+  badge.textContent = count ? n(count) : "";
+  const link = badge.closest("a");
+  if (count) link.setAttribute("aria-label", `${capital(tab)}, ${n(count)} ${what} waiting`);
+  else link.removeAttribute("aria-label");
+}
+function setNavCounts(o) {
+  if ("pending_gym_claims" in o) setNavCount("gyms", o.pending_gym_claims, "claims");
+  if ("pending_coach_applications" in o) setNavCount("coaches", o.pending_coach_applications, "applications");
+}
+
+// Where a list function the database doesn't have yet would go, a line saying so.
+function missing(listId, noteId, e) {
+  if (noteId) $(noteId).textContent = "";
+  $(listId).replaceChildren(h("p", { class: "empty", text: explain(e) }));
+}
+
+// Loads a list, and if that fails says why in the list itself (a toast alone would leave it blank).
+// Gives undefined then. isCurrent() is false once a newer load has started.
+async function loadList(listId, noteId, isCurrent, call) {
+  try {
+    return await call();
+  } catch (e) {
+    if (e.message === SIGNED_OUT) throw e;
+    if (isCurrent()) missing(listId, noteId, e);
+    return undefined;
+  }
+}
+
+// A link to a page someone gave us (already checked to be https by the database), host first.
+function outLink(url, label) {
+  let parsed = null;
+  try { parsed = new URL(url); } catch { /* shown as text */ }
+  if (!parsed || parsed.protocol !== "https:") return h("span", { text: url });
+  const rest = `${parsed.pathname === "/" ? "" : parsed.pathname}${parsed.search}`;
+  return h("a", { href: parsed.href, target: "_blank", rel: "noopener noreferrer", class: "out" },
+    label ?? [h("strong", { text: parsed.host }), rest ? h("span", { class: "muted", text: rest }) : null], " ↗");
+}
+const pill = (text, bad) => h("span", { class: bad ? "pill bad" : "pill", text });
+
+// ── Gym names, from Apple Maps ───────────────────────────────────────────────────────────
+// Gyms are stored by Apple place ID only: Apple's terms don't let us keep Map Data (names,
+// addresses, coordinates). With MAPKIT_TOKEN set, the names are looked up here with MapKit JS, held
+// in memory for this visit only, and shown only with an Apple map of the same gyms, as the terms
+// ask ("if You surface an address result …, You must display the corresponding map"): the Gyms tab,
+// the gym sheet and the merge sheet each have one. Without a token, or if Apple Maps can't be
+// reached, gyms show by place ID and our city for them, with a link that opens them in Apple Maps.
+// Coaches' gyms show that way too, so the Coaches tab needs no map.
+
+const MAPKIT_URL = "https://cdn.apple-mapkit.com/mk/6/mapkit.core.js";
+const LOOKUPS_AT_ONCE = 6;
+const apple = {
+  status: MAPKIT_TOKEN ? "idle" : "off", // then loading → ready, or failed
+  failure: null,
+  load: null,
+  kit: null,
+  lookup: null,
+  places: new Map(),  // place ID → { name, address, coordinate }, or null when Apple Maps has none
+  waiting: new Map(), // place ID → its lookup
+  queue: [],
+  running: 0,
+  maps: new Map(),    // element id → { map, markers: Map(place ID → annotation), seq }
+};
+
+const appleMapsURL = (placeId) => `https://maps.apple.com/place?place-id=${encodeURIComponent(placeId)}`;
+const appleLink = (placeId) => h("a", { href: appleMapsURL(placeId), target: "_blank", rel: "noopener noreferrer", class: "nowrap", text: "Apple Maps ↗" });
+
+function loadMapKit() {
+  apple.load ??= new Promise((resolve, reject) => {
+    apple.status = "loading";
+    if (window.mapkit) return resolve(window.mapkit);
+    const script = document.createElement("script");
+    script.src = MAPKIT_URL;
+    script.crossOrigin = "anonymous";
+    script.addEventListener("load", () => (window.mapkit ? resolve(window.mapkit) : reject(new Error("mapkit_missing"))), { once: true });
+    script.addEventListener("error", () => reject(new Error("mapkit_unreachable")), { once: true });
+    document.head.append(script);
+  }).then(async (kit) => {
+    // A bad or expired token, or one for another domain, comes back as an error event.
+    kit.addEventListener("error", (event) => mapKitFailed(event?.status || "token refused"));
+    kit.init({ authorizationCallback: (done) => done(MAPKIT_TOKEN), language: navigator.language });
+    await kit.load(["services", "map", "annotations"]);
+    apple.kit = kit;
+    apple.lookup = new kit.PlaceLookup();
+    if (apple.status === "loading") apple.status = "ready";
+    return kit;
+  });
+  apple.load.catch((e) => mapKitFailed(e?.message === "mapkit_unreachable" ? "couldn’t load MapKit JS" : null));
+  return apple.load;
+}
+
+function mapKitFailed(why) {
+  if (apple.status === "failed") return;
+  apple.status = "failed";
+  apple.failure = why || null;
+  for (const { map } of apple.maps.values()) map?.destroy?.(); // null until a map was made
+  apple.maps.clear();
+  apple.places.clear();
+  $("gyms-map-side").hidden = true;
+  $("gym-map").hidden = true;
+  $("merge-map").hidden = true;
+  renderNamesNote();
+  fillNames();
+}
+
+function renderNamesNote() {
+  const note = $("names-note");
+  const why = apple.status === "off"
+    ? "Gyms show by Apple place ID until the dashboard has a MapKit JS token (MAPKIT_TOKEN in admin.js)."
+    : apple.status === "failed"
+      ? `Couldn’t get gym names from Apple Maps${apple.failure ? ` (${apple.failure})` : ""}, so gyms show by place ID.`
+      : "";
+  note.hidden = !why;
+  note.textContent = why ? `${why} Use “Apple Maps ↗” beside a gym to see which one it is.` : "";
+}
+
+// Looks a place up, at most LOOKUPS_AT_ONCE at a time. Resolves to the place or null.
+function lookUp(placeId) {
+  if (apple.places.has(placeId)) return Promise.resolve(apple.places.get(placeId));
+  if (!apple.waiting.has(placeId)) {
+    apple.waiting.set(placeId, new Promise((resolve) => { apple.queue.push({ placeId, resolve }); pumpLookups(); })
+      .finally(() => apple.waiting.delete(placeId)));
+  }
+  return apple.waiting.get(placeId);
+}
+function pumpLookups() {
+  while (apple.running < LOOKUPS_AT_ONCE && apple.queue.length) {
+    const { placeId, resolve } = apple.queue.shift();
+    apple.running += 1;
+    Promise.resolve()
+      .then(() => apple.lookup.getPlace(placeId))
+      .then((p) => ({ name: p.name, address: p.formattedAddress || "", coordinate: p.coordinate }), () => null)
+      .then((found) => {
+        if (apple.status === "ready") apple.places.set(placeId, found);
+        apple.running -= 1;
+        resolve(found);
+        pumpLookups();
+      });
+  }
+}
+
+// A gym's name, or its place ID until (or unless) Apple Maps gives one. fillNames() updates them.
+function gymName(placeId) {
+  const el = h(MAPKIT_TOKEN ? "button" : "span", {
+    class: "gym-name", type: MAPKIT_TOKEN ? "button" : null, "data-place-id": placeId,
+    onclick: MAPKIT_TOKEN ? (ev) => focusPlace(placeId, ev.target.closest("dialog")) : null,
+  });
+  paintName(el);
+  return el;
+}
+// The address line under a name, empty until Apple Maps gives one.
+const gymAddress = (placeId) => paintAddress(h("span", { class: "gym-address", "data-address-of": placeId }));
+
+function paintName(el) {
+  const id = el.dataset.placeId;
+  const place = apple.status === "ready" ? apple.places.get(id) : undefined;
+  el.textContent = place?.name || id;
+  el.classList.toggle("id", !place);
+  el.title = place === null ? "Apple Maps doesn’t know this place ID any more" : place ? "Show on the map" : "";
+  return el;
+}
+function paintAddress(el) {
+  const place = apple.status === "ready" ? apple.places.get(el.dataset.addressOf) : undefined;
+  el.textContent = place?.address ? `${place.address} · ` : place === null ? "Not in Apple Maps now · " : "";
+  return el;
+}
+function fillNames() {
+  for (const el of document.querySelectorAll("[data-place-id]")) paintName(el);
+  for (const el of document.querySelectorAll("[data-address-of]")) paintAddress(el);
+}
+
+// A gym as the lists show it: name (or place ID), then address, our city for it, and Apple Maps.
+const gymBlock = (placeId, placeText) => [
+  gymName(placeId),
+  h("span", { class: "sub" }, gymAddress(placeId), placeText || "", placeText ? " · " : "", appleLink(placeId)),
+];
+
+// Shows the gyms on the map in element `id` (made the first time), with their names filled in on
+// the page. Does nothing without MapKit; hides that map if Apple Maps fails.
+async function showOnMap(id, placeIds) {
+  if (apple.status === "off" || apple.status === "failed") return;
+  const box = $(id);
+  const entry = apple.maps.get(id) ?? { map: null, markers: new Map(), seq: 0 };
+  apple.maps.set(id, entry);
+  const seq = ++entry.seq;
+  const kit = await loadMapKit().catch(() => null);
+  if (!kit || apple.status !== "ready") return;
+  const ids = [...new Set(placeIds)];
+  const found = await Promise.all(ids.map(lookUp));
+  if (seq !== entry.seq || apple.status !== "ready") return;
+  fillNames();
+  const side = id === "gyms-map" ? $("gyms-map-side") : box;
+  side.hidden = false;
+  entry.map ??= new kit.Map(box, { showsPointsOfInterest: true, isRotationEnabled: false, showsCompass: kit.FeatureVisibility?.Hidden });
+  entry.map.removeAnnotations(entry.map.annotations);
+  entry.markers = new Map();
+  const markers = [];
+  ids.forEach((placeId, i) => {
+    const place = found[i];
+    if (!place?.coordinate) return;
+    const marker = new kit.MarkerAnnotation(place.coordinate, { title: place.name, subtitle: place.address, data: { placeId } });
+    entry.markers.set(placeId, marker);
+    markers.push(marker);
+  });
+  if (markers.length) entry.map.showItems(markers, { animate: false, padding: new kit.Padding(56, 56, 56, 56) });
+}
+
+// Selects a gym's marker on the map beside the name that was clicked.
+function focusPlace(placeId, dialog) {
+  const id = dialog?.id === "gym" ? "gym-map" : dialog?.id === "merge" ? "merge-map" : "gyms-map";
+  const entry = apple.maps.get(id);
+  const marker = entry?.markers.get(placeId);
+  if (!marker) return;
+  entry.map.selectedAnnotation = marker;
+  entry.map.setCenterAnimated(marker.coordinate);
+  if (id === "gyms-map") $("gyms-map-side").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+// ── Gyms ─────────────────────────────────────────────────────────────────────────────────
+
+const gymsView = { claims: "pending", filter: "all", ready: false, claimSeq: 0, gymSeq: 0, claimRows: [], gymRows: [] };
+const CLAIMS_EMPTY = { pending: "No claims waiting.", approved: "No approved claims in the last 90 days.", declined: "No declined claims in the last 90 days." };
+
+LOADERS.gyms = async () => {
+  if (!gymsView.ready) {
+    gymsView.ready = true;
+    segmented($("gc-status"), gymsView.claims, (v) => { gymsView.claims = v; run(loadClaims); });
+    segmented($("g-filter"), gymsView.filter, (v) => { gymsView.filter = v; run(loadGyms); });
+    $("g-search").addEventListener("input", debounce(() => run(loadGyms), 250));
+    renderNamesNote();
+  }
+  await ensurePlaces().catch(() => {}); // only for "Chicago, Illinois" labels
+  await Promise.all([loadClaims(), loadGyms()]);
+};
+
+function refreshGymsMap() {
+  const ids = [...gymsView.claimRows.map((c) => c.gym.apple_place_id), ...gymsView.gymRows.map((g) => g.apple_place_id)];
+  run(() => showOnMap("gyms-map", ids));
+}
+
+async function loadClaims() {
+  const seq = ++gymsView.claimSeq;
+  const status = gymsView.claims;
+  const rows = await loadList("gc-list", null, () => seq === gymsView.claimSeq, () => rpc("admin_gym_claims", { status }));
+  if (rows === undefined || seq !== gymsView.claimSeq) return;
+  gymsView.claimRows = rows;
+  if (status === "pending") setNavCount("gyms", rows.length, "claims");
+  $("gc-list").replaceChildren(...(rows.length ? rows.map(claimCard) : [h("p", { class: "empty", text: CLAIMS_EMPTY[status] })]));
+  refreshGymsMap();
+}
+
+function claimCard(c) {
+  const who = c.claimer;
+  const pending = c.status === "pending";
+  const name = personName(who);
+  return h("article", { class: who.under_18 && pending ? "item alert" : "item" },
+    h("div", { class: "item-head" },
+      h("div", { class: "grow" }, gymBlock(c.gym.apple_place_id, c.gym.place)),
+      h("div", { class: "pills" },
+        pending ? null : pill(capital(c.status), c.status === "declined"),
+        c.gym.hidden_at ? pill("Gym hidden", true) : null)),
+    who.under_18
+      ? h("p", { class: "warn", role: "note" }, h("strong", { text: "Under 18. " }),
+          "Their profile’s birth year says they’re under 18, and gym managers must be 18 or older, so this claim can’t be approved.")
+      : null,
+    h("dl", { class: "facts item-facts" },
+      ...fact("Who", h("strong", { text: name }), who.handle && name !== `@${who.handle}` ? ` @${who.handle}` : "",
+        h("span", { class: "sub" }, `Profile since ${dayYear.format(new Date(who.created_at))}`,
+          who.suspended_at ? " · " : "", who.suspended_at ? h("span", { class: "error", text: "Suspended" }) : null)),
+      ...fact("Role", c.role),
+      ...fact("Contact", c.contact.includes("@") ? h("a", { href: `mailto:${c.contact}`, text: c.contact }) : outLink(c.contact)),
+      c.note ? fact("Their note", c.note) : [],
+      ...fact("18 or older", c.adult_confirmed_at
+        ? `Confirmed ${dayYear.format(new Date(c.adult_confirmed_at))}`
+        : h("span", { class: "error", text: "Not confirmed (claimed before the check)" })),
+      ...fact("Trains here", who.trains_here ? "Yes, it’s their home gym" : "No"),
+      ...fact("The gym", `${plural(c.gym.members, "member", "members")} · ${plural(c.gym.managers, "manager", "managers")}`),
+      ...fact("Sent", `${dayYear.format(new Date(c.created_at))} (${ago(c.created_at)})`),
+      pending ? [] : fact(capital(c.status), dayYear.format(new Date(c.decided_at)),
+        c.decision_note ? h("span", { class: "sub", text: `Note: ${c.decision_note}` }) : null)),
+    h("div", { class: "row" },
+      pending ? h("button", {
+        class: "primary", type: "button", text: "Approve…", disabled: who.under_18,
+        title: who.under_18 ? "Gym managers must be 18 or older" : null,
+        onclick: () => run(() => decideClaim(c, true)),
+      }) : null,
+      pending ? h("button", { class: "danger", type: "button", text: "Decline…", onclick: () => run(() => decideClaim(c, false)) }) : null,
+      h("button", { class: "ghost", type: "button", text: "Profile", onclick: () => run(() => openProfile(who.user_id)) })));
+}
+
+async function decideClaim(c, approve) {
+  const who = c.claimer.handle ? `@${c.claimer.handle}` : personName(c.claimer);
+  const note = noteField("Note", "Optional; only moderators see it");
+  const ok = await actDialog({
+    title: approve ? `Make ${who} a manager?` : `Decline ${who}’s claim?`,
+    body: [
+      h("p", {}, approve ? "Of " : "To run ", gymName(c.gym.apple_place_id), ` (${c.gym.place || "no city"}), as “${c.role}”.`,
+        approve ? " They can then edit its page: the description, website, Instagram and official club." : ""),
+      note.el,
+      willRead("They’ll get a notification:", approve
+        ? "You can now edit your gym's page in HybridSplits."
+        : "We couldn't confirm you run this gym, so we haven't added you as a manager."),
+    ],
+    okLabel: approve ? "Approve" : "Decline",
+    danger: !approve,
+  });
+  if (!ok) return;
+  await rpc("admin_decide_gym_claim", { claim: c.id, approve, note: note.value() });
+  toast(approve ? `${who} is a manager now` : `Declined ${who}’s claim`);
+  await Promise.all([loadClaims(), loadGyms()]);
+}
+
+async function loadGyms() {
+  const seq = ++gymsView.gymSeq;
+  const q = $("g-search").value.trim();
+  const rows = await loadList("g-list", "g-note", () => seq === gymsView.gymSeq,
+    () => rpc("admin_gyms", { q, filter: gymsView.filter, page_size: 100 }));
+  if (rows === undefined || seq !== gymsView.gymSeq) return;
+  gymsView.gymRows = rows;
+  const [one, many] = { all: ["gym", "gyms"], managed: ["managed gym", "managed gyms"], hidden: ["hidden gym", "hidden gyms"] }[gymsView.filter];
+  $("g-note").textContent = !rows.length ? "" : `${plural(rows.length, one, many)}${rows.length === 100 ? " (the first 100)" : ""}${q ? " found" : ""}, the most members first.`;
+  $("g-list").replaceChildren(table([
+    { label: "Gym", class: "gym-cell", cell: (g) => gymBlock(g.apple_place_id, placeLabel(g.place_id, g.place)) },
+    { label: "Members", num: true, cell: (g) => n(g.members) },
+    { label: "Managers", cell: (g) => (g.managers.length
+        ? h("div", { class: "chips" }, g.managers.map((m) => managerChip(g, m)))
+        : h("span", { class: "muted", text: "None" })) },
+    { label: "Claims", num: true, cell: (g) => (g.pending_claims ? h("strong", { text: n(g.pending_claims) }) : "0") },
+    { label: "Clubs", num: true, cell: (g) => n(g.clubs) },
+    { label: "Coaches", num: true, cell: (g) => n(g.coaches) },
+    { label: "Events", num: true, cell: (g) => n(g.upcoming_events) },
+    { label: "", class: "nowrap", cell: (g) => [
+        g.hidden_at ? pill("Hidden", true) : null,
+        g.unused_since ? pill("Unused") : null,
+        h("button", { class: "ghost small", type: "button", text: "Merge…", onclick: () => run(() => startMerge(g)) }),
+      ] },
+  ], rows, {
+    empty: q ? "No gym matches." : gymsView.filter === "all" ? "No gyms yet." : `No ${many}.`,
+    onRow: (g) => openGym(g),
+  }));
+  refreshGymsMap();
+}
+
+function managerChip(g, m) {
+  const label = m.handle ? `@${m.handle}` : personName(m);
+  return h("span", { class: "chip" },
+    h("button", { class: "plain", type: "button", text: label, title: "Profile", onclick: () => run(() => openProfile(m.user_id)) }),
+    m.under_18 ? h("span", { class: "error", text: "Under 18", title: "Their birth year now says they’re under 18" }) : null,
+    m.suspended_at ? h("span", { class: "error", text: "Suspended" }) : null,
+    h("button", { class: "plain danger-text", type: "button", text: "Remove", "aria-label": `Remove ${label} as a manager`,
+                  onclick: () => run(() => removeManager(g, m)) }));
+}
+
+async function removeManager(g, m) {
+  const who = m.handle ? `@${m.handle}` : personName(m);
+  const note = noteField("Note", "Optional; only moderators see it");
+  const ok = await actDialog({
+    title: `Remove ${who} as a manager?`,
+    body: [
+      h("p", {}, "Of ", gymName(g.apple_place_id), ` (${placeLabel(g.place_id, g.place)}). They can’t edit its page any more. `,
+        "They aren’t sent a notification, and they could ask again with a new claim."),
+      note.el,
+    ],
+    okLabel: "Remove",
+    danger: true,
+  });
+  if (!ok) return;
+  await rpc("admin_remove_gym_manager", { gym: g.id, person: m.user_id, note: note.value() });
+  if ($("gym").open) $("gym").close();
+  toast(`Removed ${who}`);
+  await loadGyms();
+}
+
+function openGym(g) {
+  const copy = (value) => h("button", { class: "plain", type: "button", text: "Copy",
+    onclick: () => navigator.clipboard.writeText(value).then(() => toast("Copied")) });
+  $("gym-title").replaceChildren(gymName(g.apple_place_id));
+  $("gym-facts").replaceChildren(
+    ...fact("Where", gymAddress(g.apple_place_id), placeLabel(g.place_id, g.place), " · ", appleLink(g.apple_place_id)),
+    ...fact("Apple place ID", h("code", { text: g.apple_place_id }), " ", copy(g.apple_place_id)),
+    ...fact("Gym id", h("code", { text: g.id }), " ", copy(g.id)),
+    ...fact("Members", `${n(g.members)} (not counting hidden or suspended profiles)`),
+    ...fact("Managers", g.managers.length ? h("div", { class: "chips" }, g.managers.map((m) => managerChip(g, m))) : "None"),
+    ...fact("Claims waiting", n(g.pending_claims)),
+    ...fact("Named by", `${plural(g.clubs, "club", "clubs")} · ${plural(g.upcoming_events, "upcoming event", "upcoming events")} · ${plural(g.coaches, "coach", "coaches")}`),
+    ...fact("Description", g.description || "—"),
+    ...fact("Website", g.website ? outLink(g.website) : "—"),
+    ...fact("Instagram", g.instagram ? outLink(`https://www.instagram.com/${g.instagram}/`, `@${g.instagram}`) : "—"),
+    ...fact("Official club", g.official_club?.name || "—"),
+    ...fact("First picked by", g.first_picked_by ? `@${g.first_picked_by}` : "—"),
+    ...fact("Added", `${dayYear.format(new Date(g.created_at))} (${ago(g.created_at)})`),
+    ...(g.hidden_at ? fact("Hidden", h("span", { class: "error", text: `Since ${dayYear.format(new Date(g.hidden_at))}` })) : []),
+    ...(g.unused_since ? fact("Unused", `Since ${dayYear.format(new Date(g.unused_since))}: nothing names it, so it’s deleted after 30 days`) : []),
+  );
+  $("gym-actions").replaceChildren(
+    h("button", { class: "ghost", type: "button", text: "Merge into another gym…", onclick: () => { $("gym").close(); run(() => startMerge(g)); } }));
+  $("gym").showModal();
+  run(() => showOnMap("gym-map", [g.apple_place_id]));
+}
+
+// Merging: pick the gym to keep, look at both, then merge. The duplicate goes away.
+const merging = { from: null, into: null, seq: 0, ready: false };
+
+function startMerge(g) {
+  if (!merging.ready) {
+    merging.ready = true;
+    $("merge-search").addEventListener("input", debounce(() => run(() => findMergeTargets($("merge-search").value.trim())), 250));
+    $("merge-back").addEventListener("click", () => run(() => startMerge(merging.from)));
+    $("merge-swap").addEventListener("click", () => reviewMerge(merging.into, merging.from));
+    $("merge-ok").addEventListener("click", () => run(mergeNow));
+  }
+  merging.from = g;
+  merging.into = null;
+  $("merge-dup").replaceChildren(h("span", { class: "grow" }, gymPick(g)));
+  $("merge-search").value = "";
+  $("merge-results").replaceChildren();
+  $("merge-note").value = "";
+  $("merge-pick").hidden = false;
+  $("merge-review").hidden = true;
+  if (!$("merge").open) $("merge").showModal();
+  $("merge-search").focus();
+  // Duplicates are usually in the same city, so start with those.
+  return findMergeTargets(g.place_id, true);
+}
+
+const gymPick = (g) => [
+  ...gymBlock(g.apple_place_id, placeLabel(g.place_id, g.place)),
+  h("span", { class: "sub", text: `${plural(g.members, "member", "members")} · ${plural(g.managers.length, "manager", "managers")} · ${plural(g.clubs, "club", "clubs")} · ${plural(g.coaches, "coach", "coaches")}${g.hidden_at ? " · hidden" : ""}` }),
+];
+
+async function findMergeTargets(q, sameCity) {
+  const seq = ++merging.seq;
+  const rows = q ? await rpc("admin_gyms", { q, filter: "all", page_size: 30 }) : [];
+  if (seq !== merging.seq) return;
+  const options = rows.filter((r) => r.id !== merging.from.id);
+  $("merge-results").replaceChildren(
+    ...(sameCity && options.length ? [h("p", { class: "muted small", text: `Other gyms in ${placeLabel(merging.from.place_id, merging.from.place)}:` })] : []),
+    ...(options.length
+      ? options.map((r) => h("div", { class: "pick" }, h("span", { class: "grow" }, gymPick(r)),
+          h("button", { class: "ghost small", type: "button", text: "Keep this one", onclick: () => reviewMerge(merging.from, r) })))
+      : [h("p", { class: "muted small", text: q ? (sameCity ? "No other gyms in the same city. Search for one." : "No other gym matches.") : "" })]));
+  await showOnMap("merge-map", [merging.from, ...options].map((r) => r.apple_place_id));
+}
+
+function reviewMerge(from, into) {
+  merging.from = from;
+  merging.into = into;
+  $("merge-from").replaceChildren(...gymPick(from));
+  $("merge-into").replaceChildren(...gymPick(into));
+  $("merge-pick").hidden = true;
+  $("merge-review").hidden = false;
+  run(() => showOnMap("merge-map", [from.apple_place_id, into.apple_place_id]));
+}
+
+async function mergeNow() {
+  const button = $("merge-ok");
+  button.disabled = true;
+  try {
+    await rpc("admin_merge_gyms", { from_gym: merging.from.id, into_gym: merging.into.id, note: $("merge-note").value.trim() || null });
+  } finally {
+    button.disabled = false;
+  }
+  $("merge").close();
+  toast("Merged");
+  await Promise.all([loadGyms(), loadClaims()]);
+}
+
+// ── Coaches ──────────────────────────────────────────────────────────────────────────────
+
+const coachesView = { apps: "pending", filter: "verified", ready: false, appSeq: 0, coachSeq: 0 };
+const APPS_EMPTY = {
+  pending: "No applications waiting.", approved: "No approved applications in the last 90 days.",
+  declined: "No declined applications in the last 90 days.", all: "No applications in the last 90 days.",
+};
+const MODES = { in_person: "In person", online: "Online" };
+// The badge's end date as the coach's notification writes it (private.badge_date: "4 Dec 2027", UTC).
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const badgeDate = (d) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+
+LOADERS.coaches = async () => {
+  if (!coachesView.ready) {
+    coachesView.ready = true;
+    segmented($("ca-status"), coachesView.apps, (v) => { coachesView.apps = v; run(loadApplications); });
+    segmented($("co-filter"), coachesView.filter, (v) => { coachesView.filter = v; run(loadCoaches); });
+    $("co-search").addEventListener("input", debounce(() => run(loadCoaches), 250));
+  }
+  await Promise.all([loadApplications(), loadCoaches()]);
+};
+
+async function loadApplications() {
+  const seq = ++coachesView.appSeq;
+  const status = coachesView.apps;
+  const rows = await loadList("ca-list", null, () => seq === coachesView.appSeq,
+    () => rpc("admin_coach_applications", { status: status === "all" ? null : status, page_size: 100 }));
+  if (rows === undefined || seq !== coachesView.appSeq) return;
+  if (status === "pending") setNavCount("coaches", rows.length, "applications");
+  $("ca-list").replaceChildren(...(rows.length ? rows.map(applicationCard) : [h("p", { class: "empty", text: APPS_EMPTY[status] })]));
+}
+
+const hasBadge = (c) => !!c.verified_until && new Date(c.verified_until) > new Date();
+
+function applicationCard(a) {
+  const c = a.coach;
+  const pending = a.status === "pending";
+  return h("article", { class: "item" },
+    h("div", { class: "item-head" },
+      h("div", { class: "grow" }, h("strong", { text: personName(c) }),
+        h("span", { class: "sub", text: [c.handle ? `@${c.handle}` : null, c.email, c.place].filter(Boolean).join(" · ") })),
+      h("div", { class: "pills" },
+        pending ? null : pill(capital(a.status), a.status === "declined"),
+        c.suspended_at ? pill("Suspended", true) : null,
+        c.has_section ? null : pill("No coach section", true),
+        c.hidden_at ? pill("Section hidden", true) : null,
+        hasBadge(c) ? pill(`Verified until ${dayYear.format(new Date(c.verified_until))}`) : null,
+        a.applications > 1 ? pill(`${n(a.applications)} applications`) : null)),
+    pending && !c.has_section
+      ? h("p", { class: "warn", role: "note" }, h("strong", { text: "No coach section. " }),
+          "They’ve removed it, so there’s nothing to put a badge on. Decline this, or wait for them to add it again.")
+      : null,
+    h("dl", { class: "facts item-facts" },
+      ...fact("Credential", h("strong", { text: a.credential })),
+      ...fact("Issued by", a.issuer),
+      ...fact("Check it at", outLink(a.evidence_url)),
+      a.note ? fact("Their note", a.note) : [],
+      ...fact("Sent", `${dayYear.format(new Date(a.created_at))} (${ago(a.created_at)})`),
+      c.has_section ? fact("Their section", c.headline,
+        c.credentials ? h("span", { class: "sub", text: `Credentials, as they put it: ${c.credentials}` }) : null,
+        c.website || c.instagram ? h("span", { class: "sub" },
+          c.website ? outLink(c.website) : null, c.website && c.instagram ? " · " : null,
+          c.instagram ? outLink(`https://www.instagram.com/${c.instagram}/`, `@${c.instagram}`) : null) : null) : [],
+      pending ? [] : fact(capital(a.status), `${dayYear.format(new Date(a.decided_at))}${a.decided_by ? ` by ${a.decided_by}` : ""}`,
+        a.decision_note ? h("span", { class: "sub", text: `Note sent: ${a.decision_note}` }) : null)),
+    h("div", { class: "row" },
+      pending ? h("button", {
+        class: "primary", type: "button", text: "Approve…", disabled: !c.has_section,
+        title: c.has_section ? null : "They have no coach section", onclick: () => run(() => decideApplication(a, true)),
+      }) : null,
+      pending ? h("button", { class: "danger", type: "button", text: "Decline…", onclick: () => run(() => decideApplication(a, false)) }) : null,
+      !pending && hasBadge(c) ? h("button", { class: "danger", type: "button", text: "Revoke badge…", onclick: () => run(() => revokeBadge(c)) }) : null,
+      h("button", { class: "ghost", type: "button", text: "Profile", onclick: () => run(() => openProfile(c.user_id)) })));
+}
+
+async function decideApplication(a, approve) {
+  const c = a.coach;
+  const who = c.handle ? `@${c.handle}` : personName(c);
+  const note = noteField("Note to the coach", "Optional; it goes in their notification");
+  const preview = willRead("They’ll get a notification:", "");
+  const wording = h("input", { value: a.credential, maxlength: "120", autocomplete: "off", spellcheck: "false" });
+  const months = h("input", { type: "number", min: "1", max: "24", step: "1", value: "12", inputmode: "numeric" });
+  const monthsOk = () => /^[0-9]+$/.test(months.value) && Number(months.value) >= 1 && Number(months.value) <= 24;
+  const until = () => { const d = new Date(); d.setUTCMonth(d.getUTCMonth() + Number(months.value)); return d; };
+  const update = () => {
+    const extra = note.value() ? ` ${note.value()}` : "";
+    preview.lastChild.textContent = approve
+      ? `“You're a Verified Coach until ${monthsOk() ? badgeDate(until()) : "…"}.${extra}”`
+      : `“We couldn't verify your credential.${extra}”`;
+  };
+  for (const input of [note.input, wording, months]) input.addEventListener("input", update);
+  update();
+  const ok = await actDialog({
+    title: approve ? `Give ${who} the Verified badge?` : `Decline ${who}’s application?`,
+    body: approve
+      ? [h("p", { text: "Their coach section shows the badge in these words, and while they’re taking athletes they’re listed in the Coaches directory and on their gym’s page." }),
+         h("label", { class: "field" }, "Badge wording (what the badge says)", wording),
+         h("label", { class: "field" }, "Months (1–24)", months),
+         note.el, preview]
+      : [h("p", { text: `For “${a.credential}” from ${a.issuer}. ${c.has_section ? "Their coach section stays, marked “Not checked”, and they" : "They"} can apply again.` }),
+         note.el, preview],
+    okLabel: approve ? "Approve" : "Decline",
+    danger: !approve,
+    valid: approve ? () => wording.value.trim().length >= 1 && wording.value.trim().length <= 120 && monthsOk() : null,
+  });
+  if (!ok) return;
+  await rpc("admin_decide_coach_application", approve
+    ? { application: a.id, approve: true, credential_label: wording.value.trim(), months: Number(months.value), note: note.value() }
+    : { application: a.id, approve: false, note: note.value() });
+  toast(approve ? `${who} is a Verified Coach now` : `Declined ${who}’s application`);
+  await Promise.all([loadApplications(), loadCoaches()]);
+}
+
+async function revokeBadge(c) {
+  const who = c.handle ? `@${c.handle}` : personName(c);
+  const note = noteField("Note to the coach", "Optional; it goes in their notification");
+  const preview = willRead("They’ll get a notification:", "Your Verified badge was removed.");
+  note.input.addEventListener("input", () => {
+    preview.lastChild.textContent = `“Your Verified badge was removed.${note.value() ? ` ${note.value()}` : ""}”`;
+  });
+  const ok = await actDialog({
+    title: `Take ${who}’s Verified badge away?`,
+    body: [
+      h("p", { text: `“${c.verified_credential}”, until ${dayYear.format(new Date(c.verified_until))}. Their coach section stays, marked “Not checked”, and they leave the Coaches directory. They can apply again.` }),
+      note.el, preview,
+    ],
+    okLabel: "Revoke badge",
+    danger: true,
+  });
+  if (!ok) return;
+  await rpc("admin_revoke_coach_badge", { person: c.user_id, note: note.value() });
+  toast(`Took ${who}’s badge away`);
+  await Promise.all([loadCoaches(), loadApplications()]);
+}
+
+function badgeCell(c) {
+  if (!hasBadge(c)) return h("span", { class: "muted", text: c.verified_until ? "Ended" : "Not checked" });
+  const days = Math.ceil((new Date(c.verified_until) - Date.now()) / 86400000);
+  return [c.verified_credential,
+    h("span", { class: "sub" }, `Until ${dayYear.format(new Date(c.verified_until))}`,
+      days <= 30 ? h("span", { class: "error", text: ` · ends in ${plural(days, "day", "days")}` }) : null)];
+}
+
+async function loadCoaches() {
+  const seq = ++coachesView.coachSeq;
+  const q = $("co-search").value.trim();
+  const rows = await loadList("co-list", "co-note", () => seq === coachesView.coachSeq,
+    () => rpc("admin_coaches", { q, filter: coachesView.filter, page_size: 100 }));
+  if (rows === undefined || seq !== coachesView.coachSeq) return;
+  const [one, many, order] = {
+    verified: ["verified coach", "verified coaches", "the badge ending soonest first"],
+    all: ["coach section", "coach sections", "the newest first"],
+    hidden: ["hidden coach section", "hidden coach sections", "the newest first"],
+  }[coachesView.filter];
+  $("co-note").textContent = !rows.length ? "" : `${plural(rows.length, one, many)}${rows.length === 100 ? " (the first 100)" : ""}${q ? " matching" : ""}, ${order}.`;
+  $("co-list").replaceChildren(table([
+    { label: "Coach", cell: (c) => [personName(c), h("span", { class: "sub", text: [c.handle ? `@${c.handle}` : null, c.email].filter(Boolean).join(" · ") })] },
+    { label: "Section", cell: (c) => [c.headline,
+        h("span", { class: "sub", text: [c.modes.map((m) => MODES[m] || m).join(", "), c.accepting ? null : "Not taking athletes"].filter(Boolean).join(" · ") })] },
+    { label: "Badge", cell: badgeCell },
+    { label: "Athletes", num: true, cell: (c) => [n(c.athletes), c.requests ? h("span", { class: "sub", text: `${n(c.requests)} asking` }) : null] },
+    { label: "Gym", cell: (c) => (c.gym ? [c.gym.place || "—", h("span", { class: "sub" }, appleLink(c.gym.apple_place_id))] : "—") },
+    { label: "", class: "nowrap", cell: (c) => [
+        c.hidden_at ? pill("Section hidden", true) : null,
+        c.suspended_at ? pill("Suspended", true) : null,
+        c.profile_hidden_at ? pill("Profile hidden", true) : null,
+        c.under_18 ? pill("Under 18", true) : null,
+        c.pending_application ? pill("Applying") : null,
+        hasBadge(c) ? h("button", { class: "ghost small", type: "button", text: "Revoke badge…", onclick: () => run(() => revokeBadge(c)) }) : null,
+      ] },
+  ], rows, {
+    empty: q ? "No coach matches." : { verified: "No verified coaches.", all: "No coach sections yet.", hidden: "No hidden coach sections." }[coachesView.filter],
+    onRow: (c) => run(() => openProfile(c.user_id)),
+  }));
+}
+
 // ── Send ─────────────────────────────────────────────────────────────────────────────────
 
 const KIND_NOTES = {
@@ -926,6 +1657,19 @@ let sendSetup = null;
 
 const ensureSend = () => (sendSetup ??= setUpSend().catch((e) => { sendSetup = null; throw e; }));
 
+// Our countries, states and cities (the `places` table anyone can read), once per visit.
+let placesLoad = null;
+const ensurePlaces = () => (placesLoad ??= request("GET", "places?select=id,name,kind,parent_id&order=name.asc")
+  .then((rows) => { for (const p of rows) ref.places.set(p.id, p); return rows; })
+  .catch((e) => { placesLoad = null; throw e; }));
+function placeTitle(p) {
+  if (p.kind === "metro") return `${p.name}, ${ref.places.get(p.parent_id)?.name ?? ""}`;
+  if (p.kind === "region") return `${p.name}, ${p.id.slice(0, 2).toUpperCase()}`;
+  return p.name;
+}
+// "Chicago, Illinois" for a place id, or the name the server sent when the list isn't loaded.
+const placeLabel = (id, name) => (ref.places.has(id) ? placeTitle(ref.places.get(id)) : name || id || "—");
+
 LOADERS.send = async () => {
   await ensureSend();
   await loadHistory();
@@ -939,25 +1683,19 @@ async function setUpSend() {
   const today = new Date();
   const [calendar, places] = await Promise.all([
     rpc("admin_calendar", { from_day: isoDay(addDays(today, -60)), to_day: isoDay(addDays(today, 365)) }),
-    request("GET", "places?select=id,name,kind,parent_id&order=name.asc"),
+    ensurePlaces(),
     refreshListPickers(),
   ]);
   ref.races = calendar.races;
   ref.events = calendar.events.filter((e) => !e.cancelled);
-  for (const p of places) ref.places.set(p.id, p);
 
   const raceOption = (r) => h("option", { value: r.id, text: `${r.name} · ${dayRange(r.starts_on, r.ends_on)} · ${plural(r.entrants, "entrant", "entrants")}` });
   const eventOption = (e) => h("option", { value: e.id, text: `${e.title} · ${dayYear.format(new Date(e.starts_at))} · ${n(e.going)} going` });
   $("a-race").replaceChildren(h("option", { value: "", text: "Any race or none" }), ...ref.races.map(raceOption));
   $("a-event").replaceChildren(h("option", { value: "", text: "Any event or none" }), ...ref.events.map(eventOption));
   $("s-link-event").replaceChildren(h("option", { value: "", text: "Pick an event" }), ...ref.events.map(eventOption));
-  const placeName = (p) => {
-    if (p.kind === "metro") return `${p.name}, ${ref.places.get(p.parent_id)?.name ?? ""}`;
-    if (p.kind === "region") return `${p.name}, ${p.id.slice(0, 2).toUpperCase()}`;
-    return p.name;
-  };
   const group = (label, kind) => h("optgroup", { label },
-    places.filter((p) => p.kind === kind).map((p) => h("option", { value: p.id, text: placeName(p) })));
+    places.filter((p) => p.kind === kind).map((p) => h("option", { value: p.id, text: placeTitle(p) })));
   $("a-place").replaceChildren(h("option", { value: "", text: "Anywhere" }),
     group("Countries", "country"), group("States and provinces", "region"), group("Cities", "metro"));
 
@@ -1313,6 +2051,8 @@ async function deleteList() {
 const REFRESH = {
   overview: LOADERS.overview,
   breakdowns: LOADERS.breakdowns,
+  gyms: LOADERS.gyms,
+  coaches: LOADERS.coaches,
   history: loadHistory,
 };
 

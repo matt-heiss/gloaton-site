@@ -213,6 +213,66 @@ tbody tr.click:hover, tbody tr.on { background: var(--soft); }
 .lists { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 18px; align-items: start; }
 @media (max-width: 800px) { .lists { grid-template-columns: 1fr; } }
 
+/* ── Gyms and coaches ─────────────────────────────────────────────────────────────────── */
+.tabs a .nav-count {
+  display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 6px; border-radius: 999px;
+  background: var(--critical); color: #fff; font-size: 12px; font-weight: 600; line-height: 18px; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+a.tile.link { text-decoration: none; color: inherit; }
+a.tile.link:hover { background: var(--soft); }
+.card .pad { padding: 18px 20px 6px; }
+.names-note { padding: 10px 12px; border-radius: 10px; background: var(--soft); color: var(--muted); }
+
+/* A queue item: a claim or an application. */
+.items { display: flex; flex-direction: column; gap: 12px; }
+.item { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.item.alert { border-color: var(--critical); }
+.item-head { display: flex; gap: 12px; align-items: flex-start; }
+.item-head .grow { min-width: 0; }
+.item-head strong { font-size: 16px; }
+.pills { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+.item-facts { margin: 0; }
+.warn { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--critical); color: var(--critical); font-size: 14px; }
+.danger-text { color: var(--critical); }
+.quote { padding: 10px 12px; border-radius: 10px; background: var(--soft); font-size: 14px; overflow-wrap: anywhere; }
+a.out { overflow-wrap: anywhere; }
+a.out .muted { font-weight: 400; }
+
+/* A gym's name, or its place ID while there's no name. */
+.gym-name { font-weight: 600; font-size: 15px; text-align: left; overflow-wrap: anywhere; }
+button.gym-name { padding: 0; border: 0; border-radius: 4px; }
+button.gym-name:hover:not(.id) { text-decoration: underline; text-underline-offset: 2px; }
+.gym-name.id { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.nowrap { white-space: nowrap; }
+td.gym-cell { min-width: 240px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 2px; padding: 0 2px 0 4px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; white-space: nowrap; }
+.chip .plain { padding: 2px 4px; }
+.chip .plain:first-child { color: var(--text); text-decoration: none; }
+.chip .error { font-size: 12px; padding: 0 2px; }
+
+/* The Gyms tab: lists, and an Apple map of the gyms on them beside (above, on a phone). */
+.with-map { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.with-map:has(.map-side:not([hidden])) { grid-template-columns: minmax(0, 1fr) 380px; }
+.map-side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 8px; }
+.map { height: 460px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--soft); }
+.small-map { height: 260px; margin-top: 14px; }
+@media (max-width: 1000px) {
+  .with-map:has(.map-side:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .map-side { position: static; order: -1; }
+  .map { height: 300px; }
+}
+
+/* Sheets */
+dialog.sheet.wide-sheet { width: min(720px, calc(100vw - 32px)); }
+.act-body { margin: 12px 0 18px; }
+.act-body p { margin: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair-side { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+@media (max-width: 560px) { .pair { grid-template-columns: 1fr; } }
+#merge-dup { display: block; }
+
 /* ── Dialogs, toast ───────────────────────────────────────────────────────────────────── */
 dialog.sheet {
   border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--text);
