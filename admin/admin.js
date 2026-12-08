@@ -654,6 +654,16 @@ LOADERS.overview = async () => {
       ["Badge applications waiting", o.pending_coach_applications, "Open the queue", "#coaches"],
     ].map(tile));
   }
+  // 2.1: coach messages, once their database update is live. Counts only, never any text.
+  $("tiles-3-box").hidden = !("chat_messages_7d" in o);
+  if ("chat_messages_7d" in o) {
+    $("tiles-3").replaceChildren(...[
+      ["Messages, 7 days", o.chat_messages_7d, "Between coaches and their athletes"],
+      ["Both ways, 7 days", o.chats_both_ways_7d, "Conversations with messages from both people"],
+      ["Links with messages, 30 days", o.coach_links_messaged_30d,
+       o.coach_links ? `${pct(o.coach_links_messaged_30d, o.coach_links)} of active coaching links` : "No active coaching links"],
+    ].map(tile));
+  }
   setNavCounts(o);
   $("overview-asof").textContent = `As of ${stamp.format(new Date(o.as_of))}`;
   for (const [box, data, title, unit] of [[$("mini-signups"), signups, "Sign-ups", "sign-ups"],
