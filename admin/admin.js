@@ -654,14 +654,20 @@ LOADERS.overview = async () => {
       ["Badge applications waiting", o.pending_coach_applications, "Open the queue", "#coaches"],
     ].map(tile));
   }
-  // 2.1: coach messages, once their database update is live. Counts only, never any text.
+  // 2.1: messages (coaching and connections), once their database update is live. Counts only,
+  // never any text. A request accepted this week may have been sent up to 30 days ago, so the two
+  // request counts aren't shown as a share of each other.
   $("tiles-3-box").hidden = !("chat_messages_7d" in o);
   if ("chat_messages_7d" in o) {
     $("tiles-3").replaceChildren(...[
-      ["Messages, 7 days", o.chat_messages_7d, "Between coaches and their athletes"],
+      ["Messages, 7 days", o.chat_messages_7d, "Coaching and connections"],
       ["Both ways, 7 days", o.chats_both_ways_7d, "Conversations with messages from both people"],
       ["Links with messages, 30 days", o.coach_links_messaged_30d,
        o.coach_links ? `${pct(o.coach_links_messaged_30d, o.coach_links)} of active coaching links` : "No active coaching links"],
+      ...("chat_requests_7d" in o ? [
+        ["Message requests, 7 days", o.chat_requests_7d, "First messages to connections"],
+        ["Requests accepted, 7 days", o.chat_requests_accepted_7d, "Accepted, or answered with a reply"],
+      ] : []),
     ].map(tile));
   }
   setNavCounts(o);
