@@ -63,6 +63,7 @@
           <a href="#people">People</a>
           <a href="#gyms">Gyms<span class="nav-count" id="nav-gyms" hidden></span></a>
           <a href="#coaches">Coaches<span class="nav-count" id="nav-coaches" hidden></span></a>
+          <a href="#near-me">Near Me</a>
           <a href="#send">Send</a>
           <a href="#lists">Lists</a>
         </nav>
@@ -256,6 +257,38 @@
           </div>
           <div class="scroll" id="co-list"></div>
         </div>
+      </section>
+
+      <!-- Near Me: each metro's counts against the bar, and the switch for its map (2.3) -->
+      <section id="tab-near-me" class="tab" hidden>
+        <div class="head">
+          <h1>Near Me</h1>
+          <span class="muted small" id="nm-asof"></span>
+          <button class="ghost" type="button" data-refresh="near-me">Refresh</button>
+        </div>
+        <div class="names-note small stack tight" id="nm-about" hidden>
+          <p><strong id="nm-bar"></strong></p>
+          <p>Near Me’s map is on only in the metros a moderator turns on here; everywhere else, Near Me is a list. Turn a metro on once it meets the bar. A metro that drops below the bar later stays on until someone turns it off, so its map doesn’t come and go. In the app, moderators see the map in every metro, so you can check one before turning it on.</p>
+        </div>
+        <div class="tiles" id="nm-tiles"></div>
+        <div class="card flush">
+          <div class="pad stack tight" id="nm-controls">
+            <div class="head small-head">
+              <h2>Metros</h2>
+              <div class="seg" id="nm-filter" role="group" aria-label="Show">
+                <button type="button" data-v="all">All</button>
+                <button type="button" data-v="on">On</button>
+                <button type="button" data-v="bar">Meet the bar</button>
+              </div>
+            </div>
+            <label class="field">Search
+              <input id="nm-search" type="search" placeholder="City, state or place ID" spellcheck="false" autocomplete="off">
+            </label>
+            <p class="muted small" id="nm-note"></p>
+          </div>
+          <div class="scroll" id="nm-list"></div>
+        </div>
+        <p class="muted small" id="nm-key" hidden>Counts only, never names. <strong>Listed gyms:</strong> gyms Near Me would pin, with a visible member, a public club, a manager, a verified coach or a public event in the next 30 days (hidden gyms never count). <strong>Coaches at a gym:</strong> verified coaches at one of those gyms. <strong>Verified coaches:</strong> by home city or gym, taking athletes or not. <strong>Events:</strong> public ones starting in the next 30 days, or under way. <strong>Races:</strong> those not over yet; only those with a venue get a pin. <strong>Profiles:</strong> Community profiles whose home city it is.</p>
       </section>
 
       <!-- Send -->

@@ -217,6 +217,9 @@ const MESSAGES = {
   bad_months: "A badge lasts 1–24 months.",
   coach_profile_not_found: "They have no coach section now, so there’s nothing to badge. Decline it instead.",
   badge_not_found: "They don’t have a badge now. Refresh to see.",
+  near_me_not_live: "Near Me needs a database update that isn’t live yet (discovery). Until it is, there’s nothing to show or turn on here; the other tabs work as before.",
+  place_not_found: "That metro isn’t one of our places any more. Refresh to see.",
+  not_a_metro: "Only a metro’s map can be turned on, not a state’s or a country’s.",
   [SIGNED_OUT]: "You’ve been signed out. Sign in again.",
 };
 function explain(e) {
@@ -308,7 +311,7 @@ async function enter() {
 
 // ── Tabs ─────────────────────────────────────────────────────────────────────────────────
 
-const TABS = ["overview", "growth", "calendar", "breakdowns", "people", "gyms", "coaches", "send", "lists"];
+const TABS = ["overview", "growth", "calendar", "breakdowns", "people", "gyms", "coaches", "near-me", "send", "lists"];
 const LOADERS = {};
 const loaded = new Set();
 
@@ -1659,6 +1662,158 @@ async function loadCoaches() {
   }));
 }
 
+// ── Near Me ──────────────────────────────────────────────────────────────────────────────
+// 2.3: each metro's counts against the bar (admin_discovery) and the switch that turns its map on
+// or off (admin_set_discovery). Counts and metro names only, so no Apple map is needed here. The bar
+// comes from the database, which keeps it in one place. Until that database update is live, the tab
+// says so and nothing else.
+
+const nearMe = { filter: "all", ready: false, seq: 0, bar: {}, rows: [], busy: new Set() };
+const METRO_FILTERS = { all: () => true, on: (m) => m.discovery_enabled, bar: (m) => m.meets_bar };
+
+LOADERS["near-me"] = async () => {
+  if (!nearMe.ready) {
+    nearMe.ready = true;
+    segmented($("nm-filter"), nearMe.filter, (v) => { nearMe.filter = v; renderMetros(); });
+    $("nm-search").addEventListener("input", debounce(renderMetros, 150));
+  }
+  await ensurePlaces().catch(() => {}); // only for "Chicago, Illinois" labels
+  await loadMetros();
+};
+
+async function loadMetros() {
+  const seq = ++nearMe.seq;
+  const data = await loadList("nm-list", "nm-note", () => seq === nearMe.seq, () => rpc("admin_discovery").catch((e) => {
+    // PostgREST can't find the function: this tab is out before its database update.
+    throw e?.code === "PGRST202" ? new ApiError("near_me_not_live", e.status, e.code) : e;
+  }));
+  if (seq !== nearMe.seq) return;
+  const ok = data !== undefined;
+  for (const id of ["nm-about", "nm-controls", "nm-key"]) $(id).hidden = !ok;
+  if (!ok) {
+    nearMe.rows = [];
+    $("nm-tiles").replaceChildren();
+    $("nm-asof").textContent = "";
+    return;
+  }
+  nearMe.bar = data.bar || {};
+  nearMe.rows = data.metros || [];
+  $("nm-asof").textContent = data.as_of ? `As of ${stamp.format(new Date(data.as_of))}` : "";
+  $("nm-bar").textContent = `The bar: ${barText(nearMe.bar)}.`;
+  renderMetros();
+}
+
+const gymsText = (count) => plural(count, "listed gym", "listed gyms");
+const coachesText = (count) => plural(count, "verified coach at a gym", "verified coaches at gyms");
+const barText = (bar) => [bar.listed_gyms == null ? null : gymsText(bar.listed_gyms),
+  bar.verified_coaches_at_gyms == null ? null : coachesText(bar.verified_coaches_at_gyms)].filter(Boolean).join(" and ") || "none set";
+const metroTitle = (m) => placeLabel(m.place_id, m.name);
+
+// A count against the bar, "3 / 5", with a tick once it's there.
+function against(value, bar) {
+  if (bar == null) return n(value);
+  return h("span", { class: value >= bar ? "vs met" : "vs" },
+    h("strong", { text: n(value) }), h("span", { class: "muted", text: ` / ${n(bar)}` }));
+}
+
+function renderNearMeTiles() {
+  const rows = nearMe.rows;
+  const on = rows.filter((m) => m.discovery_enabled);
+  const meets = rows.filter((m) => m.meets_bar);
+  const waiting = meets.filter((m) => !m.discovery_enabled).length;
+  const people = rows.reduce((sum, m) => sum + (m.profiles || 0), 0);
+  const peopleOn = on.reduce((sum, m) => sum + (m.profiles || 0), 0);
+  $("nm-tiles").replaceChildren(...[
+    ["Map on", on.length, `Of ${plural(rows.length, "metro", "metros")}`],
+    ["Meet the bar", meets.length, waiting ? `${n(waiting)} not on yet` : meets.length ? "All of them on" : "None yet"],
+    ["On, below the bar", on.filter((m) => !m.meets_bar).length, "They stay on until turned off"],
+    ["Profiles in a metro that’s on", peopleOn,
+     people ? `${pct(peopleOn, people)} of ${plural(people, "profile", "profiles")} with a home metro` : "No profiles with a home metro"],
+  ].map(([label, value, sub]) => h("div", { class: "tile" },
+    h("span", { class: "tile-label", text: label }), h("span", { class: "tile-value", text: n(value) }), h("span", { class: "tile-sub", text: sub }))));
+}
+
+function renderMetros() {
+  renderNearMeTiles();
+  const q = $("nm-search").value.trim().toLowerCase();
+  const bar = nearMe.bar;
+  const rows = nearMe.rows.filter(METRO_FILTERS[nearMe.filter])
+    .filter((m) => !q || [metroTitle(m), m.place_id].some((t) => (t || "").toLowerCase().includes(q)));
+  const [one, many] = {
+    all: ["metro", "metros"], on: ["metro with the map on", "metros with the map on"],
+    bar: ["metro that meets the bar", "metros that meet the bar"],
+  }[nearMe.filter];
+  $("nm-note").textContent = rows.length ? `${plural(rows.length, one, many)}${q ? " found" : ""}, the busiest first.` : "";
+  // Re-rendering replaces the switches, so put focus back on the one that had it.
+  const focused = document.activeElement?.closest?.("#nm-list .switch")?.dataset.place;
+  $("nm-list").replaceChildren(table([
+    { label: "Metro", cell: (m) => [h("strong", { text: metroTitle(m) }), " ", m.meets_bar ? h("span", { class: "pill good", text: "Meets the bar" }) : null,
+        h("span", { class: "sub", text: m.place_id })] },
+    { label: "Listed gyms", num: true, cell: (m) => against(m.listed_gyms, bar.listed_gyms) },
+    { label: "Coaches at a gym", num: true, cell: (m) => against(m.verified_coaches_at_gyms, bar.verified_coaches_at_gyms) },
+    { label: "Verified coaches", num: true, cell: (m) => n(m.verified_coaches) },
+    { label: "Events, 30 days", num: true, cell: (m) => n(m.public_events_30d) },
+    { label: "Races", num: true, cell: (m) => [n(m.upcoming_races),
+        m.upcoming_races ? h("span", { class: "sub", text: `${n(m.races_with_venue)} with a venue` }) : null] },
+    { label: "Profiles", num: true, cell: (m) => n(m.profiles) },
+    { label: "Map", class: "map-cell", cell: switchCell },
+  ], rows, {
+    empty: q ? "No metro matches." : { all: "No metros.", on: "The map isn’t on in any metro yet.", bar: "No metro meets the bar yet." }[nearMe.filter],
+  }));
+  if (focused) [...$("nm-list").querySelectorAll(".switch")].find((b) => b.dataset.place === focused)?.focus();
+}
+
+function switchCell(m) {
+  const on = !!m.discovery_enabled;
+  const changed = m.changed_at
+    ? `${on ? "On" : "Off"} since ${dayYear.format(new Date(m.changed_at))}${m.changed_by ? ` · @${m.changed_by}` : ""}`
+    : on ? "No change logged" : null;
+  return h("div", { class: "switch-cell" },
+    h("button", {
+      class: "switch", type: "button", role: "switch", "aria-checked": String(on), "data-place": m.place_id,
+      "aria-label": `Near Me’s map in ${metroTitle(m)}`, disabled: nearMe.busy.has(m.place_id),
+      onclick: () => run(() => setMetro(m, !on)),
+    }),
+    h("span", {}, on ? "On" : "Off", changed ? h("span", { class: "sub", text: changed }) : null));
+}
+
+async function setMetro(m, enabled) {
+  const bar = nearMe.bar;
+  const counts = `${gymsText(m.listed_gyms)} (the bar is ${n(bar.listed_gyms)}) and ${coachesText(m.verified_coaches_at_gyms)} (the bar is ${n(bar.verified_coaches_at_gyms)})`;
+  const ok = await actDialog({
+    title: `Turn ${enabled ? "on" : "off"} Near Me’s map in ${metroTitle(m)}?`,
+    body: enabled ? [
+      h("p", { text: `Near Me in the 2.3 app then shows a map of ${m.name}, with pins for its listed gyms and for races with a venue, to people who live there and to anyone who looks at the area. Older apps don’t change.` }),
+      m.meets_bar
+        ? h("p", { text: `It meets the bar: ${counts}.` })
+        : h("p", { class: "warn", role: "note" }, h("strong", { text: "Below the bar. " }),
+            `It has ${counts}. Turn it on anyway only for a reason, such as App Review’s sample city.`),
+      h("p", { class: "muted small", text: "No one is notified. The change is logged under your account, and the map stays on until someone turns it off." }),
+    ] : [
+      h("p", { text: `Near Me in ${m.name} goes back to a list, as everywhere the map isn’t on. Nothing is deleted, and it can be turned on again.` }),
+      m.meets_bar ? h("p", { text: `It still meets the bar: ${counts}.` }) : null,
+      h("p", { class: "muted small", text: "No one is notified. The change is logged under your account." }),
+    ],
+    okLabel: enabled ? "Turn on" : "Turn off",
+    danger: !enabled,
+  });
+  if (!ok) return;
+  nearMe.busy.add(m.place_id);
+  renderMetros();
+  try {
+    const row = await rpc("admin_set_discovery", { place: m.place_id, enabled });
+    const i = nearMe.rows.findIndex((x) => x.place_id === m.place_id);
+    if (row && i >= 0) nearMe.rows[i] = row;
+    toast(`Near Me’s map is ${(row?.discovery_enabled ?? enabled) ? "on" : "off"} in ${m.name}`);
+  } catch (e) {
+    if (e.message === "place_not_found" || e.message === "not_a_metro") run(loadMetros);
+    throw e;
+  } finally {
+    nearMe.busy.delete(m.place_id);
+    renderMetros();
+  }
+}
+
 // ── Send ─────────────────────────────────────────────────────────────────────────────────
 
 const KIND_NOTES = {
@@ -2069,6 +2224,7 @@ const REFRESH = {
   breakdowns: LOADERS.breakdowns,
   gyms: LOADERS.gyms,
   coaches: LOADERS.coaches,
+  "near-me": LOADERS["near-me"],
   history: loadHistory,
 };
 
