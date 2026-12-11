@@ -1,7 +1,9 @@
 <!doctype html>
 <!-- Written by a script from the HybridSplits session; edit freely.
      data-store: "soon" shows "Coming soon to the App Store"; change it to "live" once the app is out,
-     here and in 404.html, to show Apple's badge (and a QR code on desktop) linking to the App Store. -->
+     here and in 404.html, to show Apple's badge (and a QR code on desktop) linking to the App Store.
+     App Store links are campaign links: ct names where the link is (site-hero, site-download, and
+     site-nav for Get the app on a phone), and ?src=<slug> on the page's address replaces it (js/site.js). -->
 <html lang="en" data-store="live">
 <head>
   <meta charset="utf-8">
@@ -45,7 +47,7 @@
         <a href="#faq">FAQ</a>
         <a class="keep" href="/support">Support</a>
       </nav>
-      <a class="pill" href="#download" data-magnetic>Get the app</a>
+      <a class="pill" href="#download" data-app-store="site-nav" data-magnetic>Get the app</a>
     </div>
     <div class="progress" aria-hidden="true"></div>
   </header>
@@ -58,7 +60,7 @@
           <h1 id="hero-title"><span class="w" style="--i:0">Race</span> <span class="w" style="--i:1">every</span> <span class="w" style="--i:2">split.</span></h1>
           <p class="lead" data-enter style="--d: 420ms">HybridSplits times all eight runs, eight stations and every transition on Apple Watch. <strong>Live pace, time left at each station, and a finish estimate that updates as you race.</strong> Your iPhone can stay in your bag.</p>
           <div data-enter style="--d: 560ms">
-            <div class="store"><a class="store-badge" href="https://apps.apple.com/app/id6840206697" data-magnetic><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" width="169" height="56"></a><span class="store-soon" data-magnetic>Coming soon to the App Store</span><a class="text-link" href="#watch">See how it works<span class="arrow" aria-hidden="true">↓</span></a></div>
+            <div class="store"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6840206697?pt=129833012&amp;ct=site-hero&amp;mt=8" data-magnetic><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" width="169" height="56"></a><span class="store-soon" data-magnetic>Coming soon to the App Store</span><a class="text-link" href="#watch">See how it works<span class="arrow" aria-hidden="true">↓</span></a></div>
             <p class="fine">Free, with no ads. For Apple Watch and iPhone.</p>
           </div>
         </div>
@@ -213,7 +215,7 @@
           </div>
           <div>
             <h2 id="privacy-title">Private by design.</h2>
-            <p class="lead">No ads, no analytics, no trackers, and your data is never sold. Heart rate and everything from Apple Health stay on your devices. The watch app doesn't need an account at all.</p>
+            <p class="lead">No ads, no trackers, and your data is never sold. The iPhone app sends anonymous usage counts, not linked to you, and you can turn them off in About&nbsp;›&nbsp;Share Usage Data. Heart rate and everything from Apple Health stay on your devices. The watch app doesn't need an account at all.</p>
             <a class="text-link side" href="/privacy">Read the privacy policy<span class="arrow" aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -272,7 +274,7 @@
         <h2 id="download-title" data-reveal>Your next race starts on your wrist.</h2>
         <p class="lead" data-reveal style="--d: 80ms">HybridSplits is free for iPhone and Apple Watch.</p>
         <div data-reveal style="--d: 160ms">
-          <div class="store"><a class="store-badge" href="https://apps.apple.com/app/id6840206697" data-magnetic><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" width="169" height="56"></a><span class="store-soon" data-magnetic>Coming soon to the App Store</span></div>
+          <div class="store"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6840206697?pt=129833012&amp;ct=site-download&amp;mt=8" data-magnetic><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" width="169" height="56"></a><span class="store-soon" data-magnetic>Coming soon to the App Store</span></div>
           <div class="qr"><img src="/img/qr-app-store.svg" width="92" height="92" alt="QR code for HybridSplits on the App Store"><span><strong>On a computer?</strong>Scan with your iPhone camera.</span></div>
         </div>
       </div>
