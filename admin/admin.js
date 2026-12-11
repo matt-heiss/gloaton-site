@@ -677,6 +677,21 @@ LOADERS.overview = async () => {
       ] : []),
     ].map(tile));
   }
+  // 2.2: splits and plans with a coach, once their database update is live. Counts only, never a
+  // race's splits, a plan or a note. "Used" counts plans sent in the same 30 days, so it is a share
+  // of "sent". A race is kept only while its athlete has Send My Splits on for some coach.
+  $("tiles-4-box").hidden = !("splits_athletes" in o);
+  if ("splits_athletes" in o) {
+    const used = (count, sent) => (sent ? `${n(count)} used (${pct(count, sent)})` : "From coaches to athletes");
+    $("tiles-4").replaceChildren(...[
+      ["Send My Splits on", o.splits_athletes, "Athletes, for at least one coach"],
+      ["Links with Send My Splits", o.splits_links,
+       o.coach_links ? `${pct(o.splits_links, o.coach_links)} of active coaching links` : "No active coaching links"],
+      ["Races sent to coaches, 30 days", o.coach_race_splits_30d, `${n(o.coach_race_splits)} kept in all`],
+      ["Race plans sent, 30 days", o.coach_plans_sent_30d, used(o.coach_plans_used_30d, o.coach_plans_sent_30d)],
+      ["Sessions sent, 30 days", o.coach_sessions_sent_30d, used(o.coach_sessions_used_30d, o.coach_sessions_sent_30d)],
+    ].filter(([, value]) => value !== undefined).map(tile));
+  }
   setNavCounts(o);
   $("overview-asof").textContent = `As of ${stamp.format(new Date(o.as_of))}`;
   for (const [box, data, title, unit] of [[$("mini-signups"), signups, "Sign-ups", "sign-ups"],
