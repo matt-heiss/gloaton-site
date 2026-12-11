@@ -647,8 +647,12 @@ LOADERS.overview = async () => {
   $("tiles-2-box").hidden = !("gyms" in o);
   if ("gyms" in o) {
     $("tiles-2").replaceChildren(...[
-      ["Gyms", o.gyms, o.hidden_gyms ? `${n(o.hidden_gyms)} hidden` : "Picked as a home gym or named by a club or event"],
+      ["Gyms", o.gyms, o.hidden_gyms ? `${n(o.hidden_gyms)} hidden` : "Someone trains here, or a club or event names it"],
       ["Gyms with members", o.gyms_with_members, `${n(o.gyms_5_members)} with 5 or more`],
+      // 2.4: up to 3 gyms each. Shown once that database update is live (counts include hidden profiles).
+      ...("people_with_gyms" in o ? [
+        ["People with a gym", o.people_with_gyms, `${n(o.people_with_several_gyms)} with 2 or more`],
+      ] : []),
       ["Managed gyms", o.managed_gyms, "With at least one manager"],
       ["Gym claims waiting", o.pending_gym_claims, "Open the queue", "#gyms"],
       ["Coach sections", o.coach_sections, o.hidden_coach_sections ? `${n(o.hidden_coach_sections)} hidden` : "On Community profiles"],
@@ -672,6 +676,21 @@ LOADERS.overview = async () => {
         ["Requests accepted, 7 days", o.chat_requests_accepted_7d, "Accepted, or answered with a reply"],
       ] : []),
     ].map(tile));
+  }
+  // 2.2: splits and plans with a coach, once their database update is live. Counts only, never a
+  // race's splits, a plan or a note. "Used" counts plans sent in the same 30 days, so it is a share
+  // of "sent". A race is kept only while its athlete has Send My Splits on for some coach.
+  $("tiles-4-box").hidden = !("splits_athletes" in o);
+  if ("splits_athletes" in o) {
+    const used = (count, sent) => (sent ? `${n(count)} used (${pct(count, sent)})` : "From coaches to athletes");
+    $("tiles-4").replaceChildren(...[
+      ["Send My Splits on", o.splits_athletes, "Athletes, for at least one coach"],
+      ["Links with Send My Splits", o.splits_links,
+       o.coach_links ? `${pct(o.splits_links, o.coach_links)} of active coaching links` : "No active coaching links"],
+      ["Races sent to coaches, 30 days", o.coach_race_splits_30d, `${n(o.coach_race_splits)} kept in all`],
+      ["Race plans sent, 30 days", o.coach_plans_sent_30d, used(o.coach_plans_used_30d, o.coach_plans_sent_30d)],
+      ["Sessions sent, 30 days", o.coach_sessions_sent_30d, used(o.coach_sessions_used_30d, o.coach_sessions_sent_30d)],
+    ].filter(([, value]) => value !== undefined).map(tile));
   }
   setNavCounts(o);
   $("overview-asof").textContent = `As of ${stamp.format(new Date(o.as_of))}`;
@@ -1294,7 +1313,7 @@ function claimCard(c) {
       ...fact("18 or older", c.adult_confirmed_at
         ? `Confirmed ${dayYear.format(new Date(c.adult_confirmed_at))}`
         : h("span", { class: "error", text: "Not confirmed (claimed before the check)" })),
-      ...fact("Trains here", who.trains_here ? "Yes, it’s their home gym" : "No"),
+      ...fact("Trains here", who.trains_here ? "Yes, they train here" : "No"),
       ...fact("The gym", `${plural(c.gym.members, "member", "members")} · ${plural(c.gym.managers, "manager", "managers")}`),
       ...fact("Sent", `${dayYear.format(new Date(c.created_at))} (${ago(c.created_at)})`),
       pending ? [] : fact(capital(c.status), dayYear.format(new Date(c.decided_at)),

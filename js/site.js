@@ -19,6 +19,26 @@
   setPaused(paused);
   $$("[data-motion-toggle]").forEach((b) => b.addEventListener("click", () => setPaused(!paused)));
 
+  // App Store campaign links, so App Store Connect (App Analytics › Acquisition › Campaigns) shows
+  // which page, poster or post brought an install. Each link carries its own ct in the HTML.
+  // ?src=<slug> on the page's address (a poster's QR code, a post) replaces it on every App Store
+  // link on the page; only lowercase letters, digits and hyphens, up to 40. On a phone or tablet, a
+  // link marked data-app-store (the header's Get the app) goes straight to the App Store, with its
+  // own ct, instead of down to the download section and its QR code.
+  {
+    const param = new URLSearchParams(location.search).get("src");
+    const src = param && /^[a-z0-9-]{1,40}$/.test(param) ? param : null;
+    const store = (ct) => "https://apps.apple.com/app/apple-store/id6840206697?pt=129833012&ct=" + ct + "&mt=8";
+    if (matchMedia("(pointer: coarse)").matches) $$("a[data-app-store]").forEach((a) => (a.href = store(a.dataset.appStore)));
+    if (src) {
+      $$('a[href^="https://apps.apple.com/"]').forEach((a) => {
+        const url = new URL(a.href);
+        url.searchParams.set("ct", src);
+        a.href = url.href;
+      });
+    }
+  }
+
   // Count a race time up from zero, like the race clock.
   const parse = (t) => t.split(":").reduce((s, n) => s * 60 + Number(n), 0);
   const format = (s) => {
