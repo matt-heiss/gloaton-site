@@ -1,5 +1,5 @@
-/* The home page and the shared-link page (404.html). Always dark, like the watch and the share
-   cards. Race colours are the app's dark shades (docs/DESIGN.md) and only mark a part of the
+/* The home page and the shared-link page (404.html). Always dark: Gloaton's navy, from the app's
+   2.4 colours (background #070B18, cards #111A33), like the watch and the share cards. Race colours are the app's dark shades (docs/DESIGN.md) and only mark a part of the
    race: green runs, cyan stations, orange Roxzone, yellow time, red behind. Controls stay neutral.
 
    Motion: CSS runs the hero entrance and, where the browser has scroll-driven animations, the
@@ -12,7 +12,7 @@
 :root {
   color-scheme: dark;
   interpolate-size: allow-keywords;
-  --bg: #000; --raised: #0b0b0c; --card: #161618; --line: #2c2c2e;
+  --bg: #070b18; --raised: #0b1226; --card: #111a33; --line: #24305a;
   --text: #f5f5f7; --muted: #a1a1a6; --faint: #86868b;
   --run: #32d74b; --station: #64d2ff; --rox: #ff9f0a; --time: #ffd60a; --behind: #ff453a;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
@@ -77,13 +77,18 @@ html[data-store="soon"] .store-badge, html[data-store="live"] .store-soon, html[
 /* Header */
 .nav {
   position: sticky; top: 0; z-index: 20;
-  background: rgba(0, 0, 0, 0.72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  background: rgba(7, 11, 24, 0.72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 .nav .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
 .brand img { width: 32px; height: 32px; transition: rotate 0.6s var(--spring); }
 .brand:hover img { rotate: -8deg; }
+/* The Gloaton lockup: the Split mark and the wordmark, both inline SVG. The mark's halves and the
+   wordmark's cut are white and split blue on the dark page. */
+.brand .split-mark { width: auto; height: 30px; flex: none; transition: rotate 0.6s var(--spring); }
+.brand:hover .split-mark { rotate: -8deg; }
+.brand .wordmark { width: auto; height: 23px; margin-top: 4px; color: var(--text); }
 .nav-links { display: flex; gap: 4px; margin-left: auto; font-size: 15px; }
 .nav-links a { padding: 8px 14px; border-radius: 999px; color: var(--muted); text-decoration: none; transition: color 0.25s, background-color 0.25s; }
 .nav-links a:hover { color: var(--text); }
@@ -244,6 +249,8 @@ html[data-finish="black"] { --ti-hi: #77777c; --ti-mid: #3c3c40; --ti-lo: #16161
 .hero { padding: clamp(48px, 7vw, 96px) 0 clamp(56px, 7vw, 88px); }
 .hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
 .hero .lead { margin-bottom: 36px; }
+/* Two short sentences, each on one line where there's room. */
+.hero h1 { font-size: clamp(48px, 6.4vw, 84px); }
 .fine { margin: 14px 0 0; font-size: 14px; color: var(--faint); }
 .hero-stage { position: relative; height: 700px; perspective: 1400px; }
 .hero-stage::before { /* a soft light in the colour of the segment on the watch */
@@ -490,7 +497,7 @@ html[data-finish="black"] { --ti-hi: #77777c; --ti-mid: #3c3c40; --ti-lo: #16161
 }
 
 /* Feature rows */
-.alt { background: var(--raised); border-top: 1px solid #1a1a1c; border-bottom: 1px solid #1a1a1c; }
+.alt { background: var(--raised); border-top: 1px solid #16203f; border-bottom: 1px solid #16203f; }
 .feature { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
 .feature.flip .feature-text { order: 2; }
 .ticks { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 14px; }
@@ -507,7 +514,7 @@ html[data-finish="black"] { --ti-hi: #77777c; --ti-mid: #3c3c40; --ti-lo: #16161
 .solo { position: relative; display: flex; justify-content: center; }
 .chip {
   position: absolute; z-index: 2; display: grid; gap: 2px; padding: 14px 18px; border-radius: 18px;
-  background: rgba(28, 28, 30, 0.78); border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(17, 26, 51, 0.78); border: 1px solid rgba(255, 255, 255, 0.1);
   -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
   box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.8); font-size: 14px; color: var(--muted); white-space: nowrap;
 }
@@ -558,7 +565,7 @@ html[data-finish="black"] { --ti-hi: #77777c; --ti-mid: #3c3c40; --ti-lo: #16161
 .privacy-card {
   display: grid; grid-template-columns: auto 1fr; gap: 28px 40px; align-items: start;
   padding: clamp(32px, 5vw, 60px); border-radius: 30px; border: 1px solid var(--line);
-  background: linear-gradient(160deg, #141416, #0a0a0b);
+  background: linear-gradient(160deg, #111a33, #0b1226);
 }
 .privacy-card .lead { margin-top: 16px; }
 .lock { width: 64px; height: 64px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); display: grid; place-items: center; }
@@ -592,19 +599,19 @@ details p { margin: 0 0 22px; color: var(--muted); max-width: 40em; }
 .download { text-align: center; padding-bottom: clamp(100px, 12vw, 160px); position: relative; overflow: clip; }
 .download::before {
   content: ""; position: absolute; left: 50%; top: 0; width: min(900px, 120vw); aspect-ratio: 1; translate: -50% -30%; z-index: -1;
-  background: radial-gradient(closest-side, rgba(50, 215, 75, 0.12), rgba(100, 210, 255, 0.07) 45%, transparent 70%);
+  background: radial-gradient(closest-side, rgba(127, 155, 255, 0.16), rgba(59, 85, 230, 0.08) 45%, transparent 70%);
 }
 .icon-tile {
   width: 132px; height: 132px; margin: 0 auto 36px; border-radius: 30px; display: grid; place-items: center;
-  background: linear-gradient(#262a31, #050607); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px -10px rgba(0, 0, 0, 0.8);
+  background: linear-gradient(#172a63, #060c24); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px -10px rgba(0, 0, 0, 0.8);
 }
-.eight { width: 54px; height: auto; overflow: visible; }
-.eight .lap { fill: none; stroke-width: 100; }
-.eight .run { stroke: var(--run); }
-.eight .station { stroke: var(--station); }
-.motion .eight .lap { stroke-dasharray: 100 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.6s var(--ease-out); }
-.motion .eight .station { transition-delay: 0.45s; }
-.motion .eight.in .lap { stroke-dashoffset: 0; }
+/* The app icon's Split mark. With motion, the two halves start as one disc and split along the cut
+   to where the icon has them (the moves are the icon's, in its 1024 grid). */
+.tile-mark { width: 70px; height: auto; overflow: visible; }
+.motion .tile-mark g { transition: translate 1.3s var(--spring) 0.25s; }
+.motion .tile-mark .half-upper { translate: -37px 33.62px; }
+.motion .tile-mark .half-lower { translate: 11.1px -10.09px; }
+.motion .tile-mark.in g { translate: 0 0; }
 .download h2 { max-width: 12em; margin: 0 auto; }
 .download .lead { margin: 18px auto 40px; }
 .download .store { justify-content: center; }
@@ -621,7 +628,7 @@ details p { margin: 0 0 22px; color: var(--muted); max-width: 40em; }
 .footer-cols ul { list-style: none; margin: 0; padding: 0; }
 .footer-cols a { display: inline-block; padding: 6px 0; color: var(--muted); text-decoration: none; }
 .footer-cols a:hover { color: var(--text); text-decoration: underline; }
-.legal { margin-top: 48px; padding-top: 24px; border-top: 1px solid #1c1c1e; font-size: 13px; color: var(--faint); }
+.legal { margin-top: 48px; padding-top: 24px; border-top: 1px solid #1a2444; font-size: 13px; color: var(--faint); }
 .legal p { margin: 0 0 6px; }
 
 /* Scroll reveals (js/site.js adds "in"). Staggered children set --d. */
@@ -629,6 +636,6 @@ details p { margin: 0 0 22px; color: var(--muted); max-width: 40em; }
 .motion [data-reveal].in { opacity: 1; translate: 0 0; filter: blur(0); }
 
 @media (prefers-contrast: more) {
-  :root { --muted: #d1d1d6; --faint: #aeaeb2; --line: #48484a; }
+  :root { --muted: #d1d1d6; --faint: #aeaeb2; --line: #3d4b7a; }
   .marquee-set .t { color: #8e8e93; }
 }

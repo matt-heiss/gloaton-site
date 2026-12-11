@@ -1,4 +1,4 @@
-// "On your wrist": a working HybridSplits race on the watch. The screens are drawn here, in the
+// "On your wrist": a working Gloaton race on the watch. The screens are drawn here, in the
 // app's layout, from a small race model: press to start and for every transition, turn the crown
 // for Splits and Totals, undo a press. Race time runs fast, so each segment's target comes up in
 // a few seconds; once you're past it, time slows so you can catch up. Nothing leaves the page.
@@ -50,7 +50,7 @@
   ui.innerHTML = `
     <div class="wv wv-start on">
       <div class="w-top"><span class="w-clock"></span><span class="w-info">i</span></div>
-      <div class="ws-title">HybridSplits</div>
+      <div class="ws-title">Gloaton</div>
       <div class="ws-card">
         <div class="ws-plan">SINGLES · OPEN MEN <span>›</span></div>
         <div class="ws-goal"><small>GOAL</small><b>1:25:00</b></div>

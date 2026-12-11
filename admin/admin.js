@@ -1,4 +1,4 @@
-// The HybridSplits admin dashboard (gloaton.com/admin). Plain JavaScript, no libraries.
+// The Gloaton admin dashboard (gloaton.com/admin). Plain JavaScript, no libraries.
 //
 // Signing in is Supabase Auth's email code, which never makes new accounts here. Everything else
 // calls the admin_* database functions, and those refuse anyone who isn't in private.admins, so the
@@ -1338,7 +1338,7 @@ async function decideClaim(c, approve) {
         approve ? " They can then edit its page: the description, website, Instagram and official club." : ""),
       note.el,
       willRead("They’ll get a notification:", approve
-        ? "You can now edit your gym's page in HybridSplits."
+        ? "You can now edit your gym's page in Gloaton."
         : "We couldn't confirm you run this gym, so we haven't added you as a manager."),
     ],
     okLabel: approve ? "Approve" : "Decline",
