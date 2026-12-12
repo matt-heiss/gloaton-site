@@ -1,4 +1,4 @@
-// The HybridSplits admin dashboard (gloaton.com/admin). Plain JavaScript, no libraries.
+// The Gloaton admin dashboard (gloaton.com/admin). Plain JavaScript, no libraries.
 //
 // Signing in is Supabase Auth's email code, which never makes new accounts here. Everything else
 // calls the admin_* database functions, and those refuse anyone who isn't in private.admins, so the
@@ -647,8 +647,12 @@ LOADERS.overview = async () => {
   $("tiles-2-box").hidden = !("gyms" in o);
   if ("gyms" in o) {
     $("tiles-2").replaceChildren(...[
-      ["Gyms", o.gyms, o.hidden_gyms ? `${n(o.hidden_gyms)} hidden` : "Picked as a home gym or named by a club or event"],
+      ["Gyms", o.gyms, o.hidden_gyms ? `${n(o.hidden_gyms)} hidden` : "Someone trains here, or a club or event names it"],
       ["Gyms with members", o.gyms_with_members, `${n(o.gyms_5_members)} with 5 or more`],
+      // 2.4: up to 3 gyms each. Shown once that database update is live (counts include hidden profiles).
+      ...("people_with_gyms" in o ? [
+        ["People with a gym", o.people_with_gyms, `${n(o.people_with_several_gyms)} with 2 or more`],
+      ] : []),
       ["Managed gyms", o.managed_gyms, "With at least one manager"],
       ["Gym claims waiting", o.pending_gym_claims, "Open the queue", "#gyms"],
       ["Coach sections", o.coach_sections, o.hidden_coach_sections ? `${n(o.hidden_coach_sections)} hidden` : "On Community profiles"],
@@ -1309,7 +1313,7 @@ function claimCard(c) {
       ...fact("18 or older", c.adult_confirmed_at
         ? `Confirmed ${dayYear.format(new Date(c.adult_confirmed_at))}`
         : h("span", { class: "error", text: "Not confirmed (claimed before the check)" })),
-      ...fact("Trains here", who.trains_here ? "Yes, it’s their home gym" : "No"),
+      ...fact("Trains here", who.trains_here ? "Yes, they train here" : "No"),
       ...fact("The gym", `${plural(c.gym.members, "member", "members")} · ${plural(c.gym.managers, "manager", "managers")}`),
       ...fact("Sent", `${dayYear.format(new Date(c.created_at))} (${ago(c.created_at)})`),
       pending ? [] : fact(capital(c.status), dayYear.format(new Date(c.decided_at)),
@@ -1334,7 +1338,7 @@ async function decideClaim(c, approve) {
         approve ? " They can then edit its page: the description, website, Instagram and official club." : ""),
       note.el,
       willRead("They’ll get a notification:", approve
-        ? "You can now edit your gym's page in HybridSplits."
+        ? "You can now edit your gym's page in Gloaton."
         : "We couldn't confirm you run this gym, so we haven't added you as a manager."),
     ],
     okLabel: approve ? "Approve" : "Decline",
