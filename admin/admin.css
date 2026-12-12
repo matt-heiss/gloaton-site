@@ -264,6 +264,28 @@ td.gym-cell { min-width: 240px; }
   .map { height: 300px; }
 }
 
+/* ── Near Me ──────────────────────────────────────────────────────────────────────────── */
+#nm-about strong { color: var(--text); }
+/* A count against the bar: "3 / 5", ticked once it's there. */
+.vs { white-space: nowrap; }
+.vs.met::before { content: "✓ "; color: var(--good); font-weight: 700; }
+.pill.good { color: var(--text); border-color: var(--good); }
+.pill.good::before { content: "✓ "; color: var(--good); font-weight: 700; }
+/* The switch for a metro's map, with "On" or "Off" beside it in words. */
+td.map-cell { min-width: 190px; }
+.switch-cell { display: flex; align-items: flex-start; gap: 10px; }
+.switch {
+  position: relative; flex: none; width: 44px; height: 26px; padding: 0; border: 0; border-radius: 999px;
+  background: var(--axis);
+}
+.switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+.switch[aria-checked="true"] { background: var(--good); }
+.switch[aria-checked="true"]::after { transform: translateX(18px); }
+@media (prefers-reduced-motion: no-preference) { .switch::after { transition: transform 0.15s ease-out; } }
+
 /* Sheets */
 dialog.sheet.wide-sheet { width: min(720px, calc(100vw - 32px)); }
 .act-body { margin: 12px 0 18px; }
