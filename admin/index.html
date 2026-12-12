@@ -1,8 +1,8 @@
 <!doctype html>
-<!-- The HybridSplits admin dashboard. The page holds no secrets: the key below admin.js uses is the
+<!-- The Gloaton admin dashboard. The page holds no secrets: the key below admin.js uses is the
      project's public publishable key, and every number and every send goes through database
      functions that check the signed-in account is an admin (supabase/migrations/*_admin_dashboard.sql
-     in the HybridSplits repo).
+     in the app repo, hyrox_tracker).
      The apple-mapkit.com sources and 'wasm-unsafe-eval' are for MapKit JS, which shows gym names
      and their map (admin.js, MAPKIT_TOKEN); Apple lists them under "Implement a Content Security
      Policy" in "Loading the latest version of MapKit JS". MapKit also adds its own <style> elements.
@@ -16,8 +16,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="light dark">
-  <title>HybridSplits admin</title>
+  <title>Gloaton admin</title>
   <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/admin/admin.css">
   <script src="/admin/admin.js" defer></script>
 </head>
@@ -28,7 +29,7 @@
   <div id="gate" class="gate" hidden>
     <div class="gate-card">
       <img src="/img/icon-256.png" alt="" width="56" height="56">
-      <h1>HybridSplits admin</h1>
+      <h1>Gloaton admin</h1>
       <form id="email-form" class="stack">
         <label class="field">Email
           <input id="email" type="email" autocomplete="email" required spellcheck="false">

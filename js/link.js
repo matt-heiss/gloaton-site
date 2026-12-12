@@ -13,17 +13,17 @@
     if (code.length < 4 || code.length > 16) return;
     if (code.length === 8) code = code.slice(0, 4) + "-" + code.slice(4);
     document.getElementById("event-code").textContent = code;
-    document.title = "Event invite · HybridSplits";
+    document.title = "Event invite · Gloaton";
     show("event");
   } else if (kind === "u") {
     var handle = value.toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(handle)) return;
-    document.getElementById("profile-title").textContent = "@" + handle + " on HybridSplits";
-    document.title = "@" + handle + " · HybridSplits";
+    document.getElementById("profile-title").textContent = "@" + handle + " on Gloaton";
+    document.title = "@" + handle + " · Gloaton";
     show("profile");
   } else if (kind === "r") {
     if (!/^[A-Za-z0-9_-]{16,64}$/.test(value)) return;
-    document.title = "Shared race · HybridSplits";
+    document.title = "Shared race · Gloaton";
     show("race");
   }
 })();
