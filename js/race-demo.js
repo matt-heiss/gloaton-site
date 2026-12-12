@@ -49,15 +49,16 @@
   ui.setAttribute("aria-hidden", "true");
   ui.innerHTML = `
     <div class="wv wv-start on">
-      <div class="w-top"><span class="w-clock"></span><span class="w-info">i</span></div>
+      <div class="w-top"><span class="w-clock"></span><span class="w-info"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="6.2" r="1.3" fill="currentColor"/><path d="M8.4 9.2h1.9v5M8.1 14.3h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
       <div class="ws-title">Gloaton</div>
       <div class="ws-card">
-        <div class="ws-plan">SINGLES · OPEN MEN <span>›</span></div>
+        <div class="ws-plan">SINGLES · OPEN MEN <svg class="w-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.2 1.2 6.8 7l-5.6 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div class="ws-goal"><small>GOAL</small><b>1:25:00</b></div>
         <div class="w-strip">${mini}</div>
-        <div class="ws-meta">32 presses<br>From iPhone</div>
+        <div class="ws-meta">32 presses · From iPhone</div>
       </div>
       <button class="ws-start" type="button" tabindex="-1" data-act="press">Start</button>
+      <div class="ws-hint">The Action button starts too</div>
     </div>
     <div class="wv wv-live">
       <div class="w-top"><span class="w-phase"><i></i><span data-f="phase"></span></span><span class="w-clock"></span></div>
@@ -68,29 +69,28 @@
       <div class="wl-nudge"><b data-f="nudgeTitle"></b><span data-f="nudgeText"></span></div>
       <div class="wl-delta" data-f="delta"></div>
       <div class="w-strip">${mini}</div>
-      <button class="wl-next" type="button" tabindex="-1" data-act="next">Next · <span data-f="nextBtn"></span></button>
-      <div class="w-dots"><i></i><i class="on"></i><i></i></div>
+      <button class="wl-next" type="button" tabindex="-1" data-act="next"><span data-f="nextBtn"></span><svg class="w-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.2 1.2 6.8 7l-5.6 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="w-dots"><i class="on"></i><i></i><i></i><i></i></div>
     </div>
     <div class="wv wv-splits">
       <div class="w-top"><span class="w-phase"><i></i>SPLITS</span><span class="w-clock"></span></div>
       <div class="wsp-rows" data-f="rows"></div>
-      <div class="w-dots"><i class="on"></i><i></i><i></i></div>
+      <div class="w-dots"><i></i><i class="on"></i><i></i><i></i></div>
     </div>
     <div class="wv wv-totals">
       <div class="w-top"><span class="w-phase"><i></i><span data-f="totalsTitle">TOTALS</span></span><span class="w-clock"></span></div>
       <div class="wt-time" data-f="race">0:00</div>
       <div class="w-strip">${mini}</div>
       <dl class="wt-grid">
-        <div><dt data-f="estLabel">EST FINISH</dt><dd data-f="est"></dd></div>
-        <div><dt>HEART RATE</dt><dd data-f="hr"></dd></div>
+        <div class="wt-est"><dt data-f="estLabel">EST FINISH</dt><dd data-f="est"></dd></div>
         <div><dt>RUNS</dt><dd data-f="runs"></dd></div>
         <div><dt>STATIONS</dt><dd data-f="stations"></dd></div>
         <div><dt>ROXZONE</dt><dd data-f="roxzone"></dd></div>
         <div><dt>AVG RUN /KM</dt><dd data-f="avg"></dd></div>
         <div><dt>CURRENT PACE</dt><dd data-f="cur"></dd></div>
-        <div><dt>SEGMENT</dt><dd data-f="segNo"></dd></div>
+        <div><dt>HEART RATE</dt><dd data-f="hr"></dd></div>
       </dl>
-      <div class="w-dots"><i></i><i></i><i class="on"></i></div>
+      <div class="w-dots"><i></i><i></i><i class="on"></i><i></i></div>
     </div>`;
   screen.append(ui);
   section.classList.add("is-live");
@@ -121,8 +121,8 @@
     return presses[i] - planAt[i] + Math.max(0, elapsed() - seg.t);
   };
   const runPace = (seg) => Math.round(seg.t * FORM[seg.runNo - 1] * (1 + 0.008 * Math.sin(T / 23)));
-  const deltaHTML = (d) => Math.abs(d) < 1 ? '<span class="dw">ON TARGET</span>'
-    : `<span class="da">${d > 0 ? "▼" : "▲"}</span><b>${clockTime(Math.abs(d))}</b><span class="dw">${d > 0 ? "BEHIND" : "AHEAD"}</span>`;
+  const deltaHTML = (d) => Math.abs(d) < 1 ? '<span class="dw">ON GOAL</span>'
+    : `<span class="da">${d > 0 ? "▼" : "▲"}</span><span class="dw">${d > 0 ? "BEHIND" : "AHEAD"}</span><b>${clockTime(Math.abs(d))}</b>`;
   const lit = (name) => {
     const c = section.querySelector(`[data-callout="${name}"]`);
     if (!c) return;
@@ -160,7 +160,8 @@
       views.live.dataset.kind = seg.kind;
       views.live.dataset.next = next ? next.kind : "f";
       set(f.phase, seg.label);
-      set(f.nextBtn, next ? next.name : "Finish");
+      // In the Roxzone the next segment's name is already on screen, so the button only says Next.
+      set(f.nextBtn, !next ? "Finish" : seg.kind === "x" ? "Next" : `Next · ${next.name}`);
       if (seg.kind === "x") {
         set(f.next, next.kind === "r" ? `RUN ${next.runNo}` : next.name.toUpperCase());
         f.next.style.setProperty("--len", String(f.next.textContent.length));
@@ -211,7 +212,7 @@
     // Totals.
     const raceT = phase === "finished" ? finalT : T;
     set(f.race, clockTime(raceT));
-    set(f.totalsTitle, phase === "finished" ? "FINISHED" : "TOTALS");
+    set(f.totalsTitle, phase === "finished" ? "FINISHED" : `TOTALS · ${i + 1}/31`);
     set(f.estLabel, phase === "finished" ? "VS GOAL" : "EST FINISH");
     set(f.est, phase === "finished" ? signed(d) : clockTime(GOAL + d));
     let byKind = { r: 0, s: 0, x: 0 }, runDist = 0;
@@ -228,9 +229,8 @@
     set(f.runs, clockTime(byKind.r));
     set(f.stations, clockTime(byKind.s));
     set(f.roxzone, clockTime(byKind.x));
-    set(f.avg, runDist > 0.05 ? paceText(Math.round(byKind.r / runDist)) : `--'--"`);
-    set(f.cur, phase === "racing" && SEGS[i].kind === "r" ? paceText(runPace(SEGS[i])) : `--'--"`);
-    set(f.segNo, phase === "finished" ? "31/31" : `${i + 1}/31`);
+    set(f.avg, runDist > 0.05 ? paceText(Math.round(byKind.r / runDist)) : "–");
+    set(f.cur, phase === "racing" && SEGS[i].kind === "r" ? paceText(runPace(SEGS[i])) : "–");
     set(f.hr, phase === "finished" ? `${Math.round(hrSum / Math.max(1, hrN))} avg` : String(Math.round(hr)));
   };
 
