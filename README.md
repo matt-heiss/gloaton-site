@@ -3,6 +3,7 @@
 The website for Gloaton (formerly HybridSplits), served by GitHub Pages at https://gloaton.com: the landing page, Support, Privacy Policy and Community Terms.
 
 - **Shared app links are on go.gloaton.com and go.hybridsplits.gloaton.com** (repo `matt-heiss/hybridsplits-links`). Gloaton 2.4 and later open both; earlier versions open only the old one. That site keeps the link file (`.well-known/apple-app-site-association`) and the page for links opened without the app, and forwards its other pages here.
+- **The home page is for everyone who trains**, at any level: people first (gyms, clubs, coaches), then everyday training, then racing as one option. Claims about data must match the Privacy Policy, so don't write "no trackers": the app counts feature use, and the App Store links are campaign links.
 - **The Gloaton mark and wordmark** are inline SVG in `index.html` and `404.html`, drawn from the app's `Shared/SplitMark.swift` and `Shared/Wordmark.swift`. The icon images (`img/icon-256.png`, the favicons and `img/og.png`) come from the app's `Icon/AppIcon.icon`.
 - **Launch day:** change `data-store="soon"` to `"live"` in `index.html` and `404.html` to show Apple's App Store badge and a desktop QR code.
 - **Privacy and Terms** are written from the app repo's `docs/` by `tools/policy-pages.py`. Run it against this folder after changing either doc.
