@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://toolbox.marketingtools.apple.com; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#070b18">
+  <meta name="theme-color" content="#000000">
   <meta name="apple-itunes-app" content="app-id=6840206697">
   <title>Gloaton</title>
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -16,45 +16,41 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/home.css">
   <script src="/js/link.js" defer></script>
+  <script src="/js/moon.js" defer></script>
   <script src="/js/site.js" defer></script>
   <style>
-    .link-page { min-height: calc(100vh - 61px); min-height: calc(100dvh - 61px); display: grid; place-items: center; padding: 48px 20px; }
-    .link-card { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 36px 30px; }
-    .link-card section { padding: 0; }
-    .link-card h1 { font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 750; margin: 0 0 10px; }
-    .link-card p { margin: 0 0 14px; color: var(--muted); }
-    .link-card ol { margin: 0 0 14px; padding-left: 22px; color: var(--muted); }
-    .link-card li { margin-bottom: 4px; }
-    .link-card strong { color: var(--text); font-weight: 600; }
-    .code {
-      display: block; margin: 20px 0; padding: 16px; border-radius: 14px; background: #000; border: 1px solid var(--line);
-      font: 600 28px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 3px; text-align: center; color: var(--time);
-    }
-    .get { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
-    .get h2 { font-size: 17px; letter-spacing: 0; font-weight: 650; margin: 0 0 6px; }
-    .get .store { margin-top: 16px; }
-    .get .store-badge img { height: 48px; }
-    .get .store-soon { padding: 11px 18px; font-size: 15px; }
-    .small-links { margin-top: 22px; font-size: 14px; color: var(--faint); display: flex; flex-wrap: wrap; gap: 6px 18px; }
-    .small-links a { color: var(--faint); }
+    .hero.link-page .wrap { justify-content: flex-start; min-height: min(100vh - 68px, 820px); padding-top: clamp(48px, 8vh, 96px); }
+    .link-page section { padding: 0; max-width: 34em; }
+    .link-page h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.04; letter-spacing: -0.055em; font-weight: 700; overflow-wrap: anywhere; }
+    .link-page p, .link-page ol { margin: 20px 0 0; color: var(--soft); }
+    .link-page ol { padding-left: 1.4em; }
+    .link-page ol strong { color: var(--ink); font-weight: 600; }
+    .code { display: block; margin: 24px 0 0; font: 700 clamp(38px, 6vw, 60px)/1.1 var(--mono); letter-spacing: -0.02em; }
+    .get { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line-strong); width: 100%; max-width: 34em; }
+    .get h2 { font-size: 22px; line-height: 1.2; letter-spacing: -0.04em; }
+    .get p { margin-top: 10px; }
+    .get .store { margin-top: 22px; }
     [hidden] { display: none !important; }
+    @media (max-width: 900px) { .hero.link-page .wrap { padding-top: min(40vw, 320px); min-height: 0; } .link-page .moon { --d: min(86vw, 640px); left: 52%; -webkit-mask: linear-gradient(#000 20%, transparent 44%); mask: linear-gradient(#000 20%, transparent 44%); } }
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">skip to content</a>
   <header class="nav">
     <div class="wrap">
-      <a class="brand" href="/" aria-label="Gloaton"><svg class="split-mark" viewBox="249.24 198.38 551.43 603.71" aria-hidden="true"><path class="lower" fill="#7F9BFF" transform="translate(-11.1 10.09)" d="M763.66 389.26A280 280 0 0 1 260.34 634.74Z"/><path class="upper" fill="#FFF" transform="translate(37 -33.62)" d="M260.34 634.74A280 280 0 0 1 763.66 389.26Z"/></svg><svg class="wordmark" viewBox="0 0 668 218" role="img" aria-label="Gloaton"><g fill="none" stroke-width="20" stroke-linecap="butt"><g stroke="currentColor"><circle cx="50" cy="100" r="40"/><circle cx="315" cy="100" r="40"/><circle cx="503" cy="100" r="40"/><path d="M90 50V172A36 36 0 0 1 21.37 187.21M125 150L125 0M233.55 78.21A40 40 0 0 0 162.18 113.02M355 150L355 50M400 150L400 10M380 60L438 60M578 150L578 50M578 100A40 40 0 0 1 658 100V150"/></g><path class="cut" stroke="#7F9BFF" d="M166.45 121.79A40 40 0 0 0 237.82 86.98"/></g></svg></a>
-      <nav class="nav-links" aria-label="Main"><a class="keep" href="/support">Support</a></nav>
-      <a class="pill" href="/#download" data-magnetic>Get the app</a>
+      <a class="brand" href="/" aria-label="Gloaton home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M5.96 71.48A49 49 0 0 1 94.04 28.52Z"/><circle cx="16.67" cy="77.47" r="5.88"/><circle cx="29.25" cy="71.33" r="5.88"/><circle cx="41.84" cy="65.2" r="5.88"/><circle cx="54.42" cy="59.06" r="5.88"/><circle cx="67" cy="52.92" r="5.88"/><circle cx="79.59" cy="46.79" r="5.88"/><circle cx="92.17" cy="40.65" r="5.88"/><circle cx="29.1" cy="86.99" r="4.62"/><circle cx="41.68" cy="80.85" r="4.62"/><circle cx="54.26" cy="74.71" r="4.62"/><circle cx="66.85" cy="68.57" r="4.62"/><circle cx="79.43" cy="62.44" r="4.62"/><circle cx="92.01" cy="56.3" r="4.62"/><circle cx="54.11" cy="90.36" r="3.36"/><circle cx="66.69" cy="84.23" r="3.36"/><circle cx="79.28" cy="78.09" r="3.36"/></svg><svg style="--c:36" viewBox="0 0 360 90"><path style="--i:0" d="M10.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 75a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:1" d="M60.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:2" d="M90.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:3" d="M150.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M140.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:4" d="M210.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:5" d="M260.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M260.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:6" d="M310.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M320.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M330.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M340.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/></svg></a>
+      <nav class="nav-links" aria-label="Main"><a class="keep" href="/support">support</a></nav>
+      <a class="btn btn-small" href="/#download">get the app</a>
     </div>
   </header>
 
-  <main class="link-page">
-    <div class="link-card">
+  <main class="hero link-page grain" id="main" tabindex="-1">
+    <canvas class="moon" data-moon aria-hidden="true"></canvas>
+    <div class="wrap">
       <!-- Shown for /e/<code>: an event invite. -->
       <section id="event" hidden>
-        <h1>You're invited to an event</h1>
-        <p>Join it in the Gloaton iPhone app with this code:</p>
+        <h1>you're invited.</h1>
+        <p>Join the event in the Gloaton iPhone app with this code:</p>
         <span class="code" id="event-code"></span>
         <ol>
           <li>Open <strong>Gloaton</strong>.</li>
@@ -64,43 +60,72 @@
         <p>Or open this link on an iPhone that has Gloaton, and it opens the event directly.</p>
       </section>
 
-      <!-- Shown for /u/<handle>: a profile. -->
+      <!-- Shown for /u/<handle>: a profile. js/link.js puts the handle in the title. -->
       <section id="profile" hidden>
-        <h1 id="profile-title">A Gloaton profile</h1>
+        <h1 id="profile-title">a Gloaton profile.</h1>
         <p>Open this link on an iPhone that has Gloaton to see their profile.</p>
       </section>
 
       <!-- Shown for /r/<token>: a shared race. -->
       <section id="race" hidden>
-        <h1>A shared race</h1>
+        <h1>a shared race.</h1>
         <p>Open this link on an iPhone that has Gloaton to see the race and its splits.</p>
       </section>
 
       <!-- Shown for anything else. -->
       <section id="generic">
-        <h1>This page isn't here</h1>
+        <h1>nothing here.</h1>
         <p>The link may be mistyped, or the page has moved. Links to profiles, races and events open in the Gloaton app on iPhone.</p>
         <p><a href="/">Go to the Gloaton home page</a></p>
       </section>
 
       <div class="get">
-        <h2>Don't have Gloaton yet?</h2>
+        <h2>don't have Gloaton yet?</h2>
         <p>Find your people, then work out, lift, run or race. Free, for iPhone and Apple Watch.</p>
         <div class="store">
-          <a class="store-badge" href="https://apps.apple.com/app/apple-store/id6840206697?pt=129833012&amp;ct=site-404&amp;mt=8"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" width="145" height="48"></a>
-          <span class="store-soon">Coming soon to the App Store</span>
+          <a class="store-badge" href="https://apps.apple.com/app/apple-store/id6840206697?pt=129833012&amp;ct=site-404&amp;mt=8"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/white/en-us" alt="Download on the App Store" width="169" height="56"></a>
+          <span class="store-soon">coming soon to the App Store</span>
         </div>
-      </div>
-
-      <div class="small-links">
-        <a href="/">Home</a>
-        <a href="/support">Support</a>
-        <a href="/privacy">Privacy Policy</a>
-        <a href="/terms">Community Terms</a>
-        <a href="/coach-terms">Coach Terms</a>
       </div>
     </div>
   </main>
 
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <a class="brand" href="/" aria-label="Gloaton home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M5.96 71.48A49 49 0 0 1 94.04 28.52Z"/><circle cx="16.67" cy="77.47" r="5.88"/><circle cx="29.25" cy="71.33" r="5.88"/><circle cx="41.84" cy="65.2" r="5.88"/><circle cx="54.42" cy="59.06" r="5.88"/><circle cx="67" cy="52.92" r="5.88"/><circle cx="79.59" cy="46.79" r="5.88"/><circle cx="92.17" cy="40.65" r="5.88"/><circle cx="29.1" cy="86.99" r="4.62"/><circle cx="41.68" cy="80.85" r="4.62"/><circle cx="54.26" cy="74.71" r="4.62"/><circle cx="66.85" cy="68.57" r="4.62"/><circle cx="79.43" cy="62.44" r="4.62"/><circle cx="92.01" cy="56.3" r="4.62"/><circle cx="54.11" cy="90.36" r="3.36"/><circle cx="66.69" cy="84.23" r="3.36"/><circle cx="79.28" cy="78.09" r="3.36"/></svg><svg style="--c:36" viewBox="0 0 360 90"><path style="--i:0" d="M10.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 75a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:1" d="M60.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:2" d="M90.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:3" d="M150.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M140.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:4" d="M210.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:5" d="M260.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M260.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:6" d="M310.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M320.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M330.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M340.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/></svg></a>
+        <nav class="footer-cols" aria-label="Footer">
+          <div>
+            <h2>app</h2>
+            <ul>
+              <li><a href="/#community">community</a></li>
+              <li><a href="/#training">training</a></li>
+              <li><a href="/#watch">racing</a></li>
+              <li><a href="/#faq">faq</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>help</h2>
+            <ul>
+              <li><a href="/support">support</a></li>
+              <li><a href="mailto:help@gloaton.com?subject=Gloaton">help@gloaton.com</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>legal</h2>
+            <ul>
+              <li><a href="/privacy">Privacy Policy</a></li>
+              <li><a href="/terms">Community Terms</a></li>
+              <li><a href="/coach-terms">Coach Terms</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="legal">
+        <p>HybridSplits is now Gloaton. Gloaton is an independent app, not affiliated with any race organiser.</p>
+        <p>Apple, the Apple logo, Apple Watch and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc.</p>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

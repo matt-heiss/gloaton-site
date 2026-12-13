@@ -1,7 +1,9 @@
 // "On your wrist": a working Gloaton race on the watch. The screens are drawn here, in the
 // app's layout, from a small race model: press to start and for every transition, turn the crown
 // for Splits and Totals, undo a press. Race time runs fast, so each segment's target comes up in
-// a few seconds; once you're past it, time slows so you can catch up. Nothing leaves the page.
+// a few seconds; once you're past it, time slows so you can catch up. Behind the watch is a disc of
+// dots, one for each moment of the race: white and greys while it's a plan, in colour once it's
+// raced. Nothing leaves the page.
 (() => {
   const section = document.querySelector(".demo");
   if (!section) return;
@@ -35,6 +37,9 @@
   const planAt = [0];
   SEGS.forEach((s) => planAt.push(planAt[planAt.length - 1] + s.t));
 
+  // What Gloaton calls a part outside the watch: lowercase, but names keep their capitals.
+  const say = (seg) => /^(SkiErg|Roxzone)/.test(seg.name) ? seg.name.replace(" Out", "") : seg.name.toLowerCase();
+
   // Formatting, like the watch.
   const pad = (n) => String(Math.floor(n)).padStart(2, "0");
   const clockTime = (s) => { s = Math.max(0, Math.floor(s)); return s >= 3600 ? `${Math.floor(s / 3600)}:${pad((s % 3600) / 60)}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`; };
@@ -55,9 +60,9 @@
         <div class="ws-plan">SINGLES · OPEN MEN <svg class="w-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.2 1.2 6.8 7l-5.6 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div class="ws-goal"><small>GOAL</small><b>1:25:00</b></div>
         <div class="w-strip">${mini}</div>
-        <div class="ws-meta">32 presses · From iPhone</div>
+        <div class="ws-meta">32 presses</div>
       </div>
-      <button class="ws-start" type="button" tabindex="-1" data-act="press">Start</button>
+      <button class="ws-start" type="button" tabindex="-1" data-act="press">start</button>
       <div class="ws-hint">The Action button starts too</div>
     </div>
     <div class="wv wv-live">
@@ -110,6 +115,42 @@
   const action = section.querySelector(".action-btn"), crown = section.querySelector(".crown");
   const bigBlocks = [...strip.children];
 
+  // The disc of dots, on the mark's rising grid, read along its rows from the top.
+  const lights = section.querySelector("[data-lights]"), ctx = lights.getContext("2d"), css = getComputedStyle(root);
+  const shade = (names) => Object.fromEntries(Object.entries(names).map(([k, v]) => [k, css.getPropertyValue(v).trim()]));
+  const PLAN = shade({ r: "--plan-run", s: "--plan-station", x: "--plan-roxzone" }), RACED = shade({ r: "--run", s: "--station", x: "--rox" }), OFF = css.getPropertyValue("--race-off").trim();
+  const LAMPS = [], STEP = 0.066;
+  for (let j = -18; j <= 18; j++) for (let k = -16; k <= 16; k++) {
+    const u = (k + (j % 2 ? 0.5 : 0)) * STEP, v = j * STEP * 0.88;
+    if (Math.hypot(u, v) <= 0.975) LAMPS.push([u * 0.8988 + v * 0.4384, v * 0.8988 - u * 0.4384]);
+  }
+  let lampSize = 0, lampKey = "";
+  const paintLights = (force) => {
+    // Where the race has got to, in the plan's own time, so a slow part doesn't light the next one early.
+    let at = -1;
+    if (phase === "finished") at = GOAL;
+    else if (phase === "racing") at = planAt[i] + Math.min(SEGS[i].t, elapsed());
+    const lit = at < 0 ? -1 : Math.floor((at / GOAL) * LAMPS.length);
+    if (!lampSize || (!force && lampKey === String(lit))) return;
+    lampKey = String(lit);
+    ctx.clearRect(0, 0, lampSize, lampSize);
+    const r = STEP * 0.36 * (lampSize / 2);
+    let k = 0;
+    LAMPS.forEach(([x, y], n) => {
+      while (k < SEGS.length - 1 && planAt[k + 1] <= (n / LAMPS.length) * GOAL) k++;
+      ctx.fillStyle = lit < 0 ? PLAN[SEGS[k].kind] : n < lit ? RACED[SEGS[k].kind] : OFF;
+      ctx.beginPath();
+      ctx.arc((1 + x) * (lampSize / 2), (1 + y) * (lampSize / 2), r, 0, 6.2832);
+      ctx.fill();
+    });
+  };
+  new ResizeObserver(([e]) => {
+    const w = Math.round(e.contentRect.width * Math.min(2, devicePixelRatio || 1));
+    if (!w || w === lampSize) return;
+    lampSize = lights.width = lights.height = w;
+    paintLights(true);
+  }).observe(lights);
+
   // State.
   let phase = "ready", i = 0, T = 0, presses = [], view = "live", nudge = null, nudged = new Set();
   let hr = 150, hrSum = 0, hrN = 0, hrMax = 0, finalT = 0, onScreen = false, last = 0;
@@ -144,19 +185,20 @@
     miniStrips.forEach(paint);
     paint(bigBlocks);
     section.classList.toggle("started", phase !== "ready");
+    section.classList.toggle("finished", phase === "finished");
     undoBtn.disabled = phase === "ready";
     restartBtn.hidden = phase === "ready";
     if (phase === "ready") {
-      pressLabel.textContent = "Start the race";
-      status.innerHTML = "Ready · Press <b>0</b> of 32";
+      pressLabel.textContent = "start the race";
+      status.innerHTML = "ready. press <b>0</b> of 32";
     } else if (phase === "finished") {
-      pressLabel.textContent = "Race again";
+      pressLabel.textContent = "race again";
       const d = finalT - GOAL;
-      status.innerHTML = `Finished in <b>${clockTime(finalT)}</b> · ${Math.abs(d) < 1 ? "on target" : `${clockTime(Math.abs(d))} ${d > 0 ? "behind" : "ahead of"} goal`}`;
+      status.innerHTML = `<b>${clockTime(finalT)}</b>, ${Math.abs(d) < 1 ? "on target" : `${d > 0 ? "behind" : "ahead"} by ${clockTime(Math.abs(d))}`}. tell everyone.`;
     } else {
       const seg = SEGS[i], next = SEGS[i + 1];
-      pressLabel.textContent = next ? `Next: ${next.name}` : "Press to finish";
-      status.innerHTML = `${seg.name} · Press <b>${i + 1}</b> of 32`;
+      pressLabel.textContent = next ? `next: ${say(next)}` : "press to finish";
+      status.innerHTML = `${say(seg)}. press <b>${i + 1}</b> of 32`;
       views.live.dataset.kind = seg.kind;
       views.live.dataset.next = next ? next.kind : "f";
       set(f.phase, seg.label);
@@ -181,6 +223,7 @@
   const paintTick = () => {
     const tod = timeOfDay();
     clocks.forEach((c) => set(c, tod));
+    paintLights();
     if (phase === "ready") return;
     const d = deltaNow();
     if (phase === "racing") {
@@ -212,7 +255,7 @@
     // Totals.
     const raceT = phase === "finished" ? finalT : T;
     set(f.race, clockTime(raceT));
-    set(f.totalsTitle, phase === "finished" ? "FINISHED" : `TOTALS · ${i + 1}/31`);
+    set(f.totalsTitle, phase === "finished" ? "finished" : `TOTALS · ${i + 1}/31`);
     set(f.estLabel, phase === "finished" ? "VS GOAL" : "EST FINISH");
     set(f.est, phase === "finished" ? signed(d) : clockTime(GOAL + d));
     let byKind = { r: 0, s: 0, x: 0 }, runDist = 0;
@@ -261,9 +304,6 @@
     paintPress();
     paintTick();
     setView(view);
-    screen.classList.remove("flash");
-    void screen.offsetWidth;
-    screen.classList.add("flash");
   };
   const undo = () => {
     if (phase === "ready") return;
