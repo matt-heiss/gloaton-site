@@ -1,70 +1,83 @@
-/* Shared by the privacy, terms and support pages. In dark mode, the home page's navy. */
+/* Support, Privacy, Terms and Coach Terms, in the After Hours look: black, white and grey, light or
+   dark with the reader's own setting. Headings are mono, the words are the system font, and these
+   pages keep sentence case: they're for reading carefully. The values match home.css. */
 :root {
-  --bg: #f5f5f7; --card: #ffffff; --text: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7;
-  --code-bg: #f0f0f2;
+  color-scheme: light dark;
+  --ground: #f3f3f3; --surface: #fff; --high: #e8e8e8; --line: #d6d6d6; --line-strong: #757575;
+  --ink: #0a0a0a; --soft: #3a3a3a; --quiet: #5c5c5c; --action: #0a0a0a; --on-action: #fff;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", "Roboto Mono", Consolas, "Liberation Mono", monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #070b18; --card: #111a33; --text: #f5f5f7; --muted: #a3abc2; --line: #24305a; --code-bg: #18234a; }
+  :root { --ground: #000; --surface: #141414; --high: #1f1f1f; --line: #303030; --line-strong: #7a7a7a; --ink: #fff; --soft: #d6d6d6; --quiet: #a3a3a3; --action: #fff; --on-action: #000; }
+}
+@media (prefers-contrast: more) {
+  :root { --ground: #fff; --line: #6a6a6a; --line-strong: #000; --ink: #000; --soft: #1a1a1a; --quiet: #3a3a3a; }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root { --ground: #000; --surface: #000; --line: #8a8a8a; --line-strong: #fff; --ink: #fff; --soft: #fff; --quiet: #d6d6d6; }
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--ground); }
 html, body { margin: 0; }
 body {
-  padding: max(24px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
-  background: var(--bg); color: var(--text);
-  font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
+  background: var(--ground); color: var(--ink);
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-wrap: break-word;
 }
-.page { max-width: 680px; margin: 0 auto; }
+.page { max-width: 720px; margin: 0 auto; }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; border-radius: 8px; }
 
-header { display: flex; align-items: center; gap: 12px; margin: 0 4px 20px; }
-.home { display: inline-flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; font-weight: 600; }
-/* The app icon. The pages keep "HS" in the markup (tools/policy-pages.py writes it); it's hidden. */
-.mark {
-  width: 36px; height: 36px; flex: none;
-  background: url(/img/icon-256.png) center / contain no-repeat;
-  color: transparent; font-size: 0;
-}
+/* The mark and the wordmark are drawn here, over whatever the page's markup has (support.html has
+   "HS", and tools/policy-pages.py in the app repo writes the earlier mark). The word "Gloaton" stays
+   in the page for screen readers. */
+header { margin: 0 4px 20px; }
+.home { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-size: 0; }
+.home > * { display: none; }
+.home::before, .home::after { content: ""; flex: none; background: currentColor; }
+.home::before { width: 30px; height: 30px; margin-right: 11px; -webkit-mask: url(/img/mark-small.svg) center / contain no-repeat; mask: url(/img/mark-small.svg) center / contain no-repeat; }
+.home::after { width: 124px; height: 31px; translate: 0 2px; -webkit-mask: url(/img/wordmark.svg) center / contain no-repeat; mask: url(/img/wordmark.svg) center / contain no-repeat; }
+@media (forced-colors: active) { .home::before, .home::after { forced-color-adjust: none; background: LinkText; } }
 
-main {
-  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
-  padding: 32px 28px;
-}
-@media (max-width: 480px) { main { padding: 24px 20px; border-radius: 16px; } }
+main { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 44px 40px; }
+@media (max-width: 560px) { main { padding: 28px 20px; } }
 
-h1 { font-size: 28px; line-height: 1.2; letter-spacing: -0.4px; margin: 0 0 6px; }
-h2 { font-size: 20px; line-height: 1.3; letter-spacing: -0.2px; margin: 32px 0 10px; }
-h3 { font-size: 17px; margin: 24px 0 6px; }
-.updated { color: var(--muted); font-size: 15px; margin: 0 0 24px; }
+h1, h2, h3 { font-family: var(--mono); text-wrap: balance; }
+h1 { font-size: clamp(30px, 5.4vw, 44px); line-height: 1.08; letter-spacing: -0.05em; font-weight: 700; margin: 0 0 10px; }
+h2 { font-size: 20px; line-height: 1.3; letter-spacing: -0.035em; font-weight: 600; margin: 40px 0 10px; }
+h3 { font-size: 17px; line-height: 1.35; letter-spacing: -0.03em; font-weight: 600; margin: 26px 0 6px; }
+.updated { color: var(--quiet); font-size: 15px; margin: 0 0 28px; }
 .lead { font-size: 19px; margin: 0 0 20px; }
+p, li { color: var(--soft); text-wrap: pretty; }
+.updated, .muted { color: var(--quiet); }
 p { margin: 0 0 14px; }
 ul { margin: 0 0 14px; padding-left: 22px; }
 li { margin-bottom: 6px; }
 li > ul { margin: 6px 0 0; }
-strong { font-weight: 600; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.muted { color: var(--muted); }
+strong { color: var(--ink); font-weight: 600; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
 
-.contact {
-  margin: 0 0 8px; padding: 20px; border-radius: 14px; background: var(--code-bg);
-}
+.contact { margin: 0 0 8px; padding: 24px; border-radius: 12px; background: var(--high); }
 .contact p:last-child { margin-bottom: 0; }
 .button {
-  display: inline-block; margin-top: 4px; padding: 10px 18px; border-radius: 999px;
-  background: var(--text); color: var(--card); text-decoration: none; font-weight: 600;
+  display: inline-flex; align-items: center; min-height: 48px; margin-top: 4px; padding: 0 24px; border-radius: 999px;
+  background: var(--action); color: var(--on-action); text-decoration: none; font: 600 16px var(--mono); letter-spacing: -0.02em;
 }
 
 footer {
-  margin: 20px 4px 0; font-size: 14px; color: var(--muted);
-  display: flex; flex-wrap: wrap; gap: 6px 18px;
+  margin: 20px 4px 0; font-size: 14px; color: var(--quiet);
+  display: flex; flex-wrap: wrap; gap: 0 20px;
 }
-footer a { color: var(--muted); }
-footer .note { flex-basis: 100%; }
+footer a { display: inline-flex; align-items: center; min-height: 36px; color: var(--quiet); }
+footer a:hover { color: var(--ink); }
+footer .note { flex-basis: 100%; margin-top: 8px; }
 
 /* Page-to-page fades, matching the home page (home.css). */
 @view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: 0.2s ease both vt-out; }
-::view-transition-new(root) { animation: 0.45s cubic-bezier(0.16, 1, 0.3, 1) both vt-in; }
+::view-transition-new(root) { animation: 0.3s cubic-bezier(0.16, 1, 0.3, 1) both vt-in; }
 @keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in { from { opacity: 0; translate: 0 12px; } }
+@keyframes vt-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

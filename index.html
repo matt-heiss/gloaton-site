@@ -1,7 +1,8 @@
 <!doctype html>
-<!-- Written by a script from the app repo (Gloaton, formerly HybridSplits); edit freely.
-     data-store: "soon" shows "Coming soon to the App Store"; change it to "live" once the app is out,
-     here and in 404.html, to show Apple's badge (and a QR code on desktop) linking to the App Store.
+<!-- The home page, in the After Hours look: black, white and grey, dots, and colour only in a race.
+     Dotted words and the mark are inline SVG from tools/dots.mjs. Styles: home.css.
+     data-store: "soon" shows "Coming soon to the App Store"; "live" shows Apple's badge (and a QR
+     code on desktop). 404.html has the same switch.
      App Store links are campaign links: ct names where the link is (site-hero, site-download, and
      site-nav for Get the app on a phone), and ?src=<slug> on the page's address replaces it (js/site.js). -->
 <html lang="en" data-store="live">
@@ -14,7 +15,7 @@
   <meta name="description" content="Find your people, then work out, lift, run or race. Gloaton is a free fitness community for iPhone and Apple Watch, for every level: gyms, clubs, events, coaches and all your training in one place.">
   <link rel="canonical" href="https://gloaton.com/">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#070b18">
+  <meta name="theme-color" content="#000000">
   <meta name="apple-itunes-app" content="app-id=6840206697">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Gloaton">
@@ -25,216 +26,224 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The Gloaton mark, a disc split on a rising line, beside the word gloaton.">
+  <meta property="og:image:alt" content="You're already in, written in white dots on black, beside a moon made of dots, with the word gloaton.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" href="/img/favicon-64.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" as="image" imagesrcset="/img/iphone-home-420.webp 420w, /img/iphone-home-640.webp 640w, /img/iphone-home-900.webp 900w" imagesizes="(max-width: 480px) 240px, 300px" fetchpriority="high">
   <link rel="stylesheet" href="/home.css">
   <script src="/js/site.js" defer></script>
+  <script src="/js/moon.js" defer></script>
   <script src="/js/race-demo.js" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Gloaton: Fitness Community", "alternateName": ["Gloaton", "HybridSplits"], "url": "https://gloaton.com/", "image": "https://gloaton.com/img/icon-256.png", "description": "A free fitness community for iPhone and Apple Watch, for every level: gyms, clubs, events, coaches and all your training in one place, with race timing on Apple Watch for people who race.", "operatingSystem": "iOS 18.0 or later, watchOS 11.0 or later", "applicationCategory": "HealthApplication", "applicationSubCategory": "Sports", "downloadUrl": "https://apps.apple.com/app/id6840206697", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main">skip to content</a>
   <header class="nav">
     <div class="wrap">
-      <a class="brand" href="/" aria-label="Gloaton"><svg class="split-mark" viewBox="249.24 198.38 551.43 603.71" aria-hidden="true"><path class="lower" fill="#7F9BFF" transform="translate(-11.1 10.09)" d="M763.66 389.26A280 280 0 0 1 260.34 634.74Z"/><path class="upper" fill="#FFF" transform="translate(37 -33.62)" d="M260.34 634.74A280 280 0 0 1 763.66 389.26Z"/></svg><svg class="wordmark" viewBox="0 0 668 218" role="img" aria-label="Gloaton"><g fill="none" stroke-width="20" stroke-linecap="butt"><g stroke="currentColor"><circle cx="50" cy="100" r="40"/><circle cx="315" cy="100" r="40"/><circle cx="503" cy="100" r="40"/><path d="M90 50V172A36 36 0 0 1 21.37 187.21M125 150L125 0M233.55 78.21A40 40 0 0 0 162.18 113.02M355 150L355 50M400 150L400 10M380 60L438 60M578 150L578 50M578 100A40 40 0 0 1 658 100V150"/></g><path class="cut" stroke="#7F9BFF" d="M166.45 121.79A40 40 0 0 0 237.82 86.98"/></g></svg></a>
+      <a class="brand" href="/" aria-label="Gloaton home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M5.96 71.48A49 49 0 0 1 94.04 28.52Z"/><circle cx="16.67" cy="77.47" r="5.88"/><circle cx="29.25" cy="71.33" r="5.88"/><circle cx="41.84" cy="65.2" r="5.88"/><circle cx="54.42" cy="59.06" r="5.88"/><circle cx="67" cy="52.92" r="5.88"/><circle cx="79.59" cy="46.79" r="5.88"/><circle cx="92.17" cy="40.65" r="5.88"/><circle cx="29.1" cy="86.99" r="4.62"/><circle cx="41.68" cy="80.85" r="4.62"/><circle cx="54.26" cy="74.71" r="4.62"/><circle cx="66.85" cy="68.57" r="4.62"/><circle cx="79.43" cy="62.44" r="4.62"/><circle cx="92.01" cy="56.3" r="4.62"/><circle cx="54.11" cy="90.36" r="3.36"/><circle cx="66.69" cy="84.23" r="3.36"/><circle cx="79.28" cy="78.09" r="3.36"/></svg><svg style="--c:36" viewBox="0 0 360 90"><path style="--i:0" d="M10.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 75a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:1" d="M60.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:2" d="M90.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:3" d="M150.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M140.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:4" d="M210.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:5" d="M260.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M260.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:6" d="M310.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M320.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M330.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M340.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/></svg></a>
       <nav class="nav-links" aria-label="Main">
-        <a href="#community">Community</a>
-        <a href="#training" data-also="start">Training</a>
-        <a href="#watch" data-also="plan">Racing</a>
-        <a href="#faq">FAQ</a>
-        <a class="keep" href="/support">Support</a>
+        <a href="#community">community</a>
+        <a href="#training" data-also="start">training</a>
+        <a href="#watch" data-also="plan">racing</a>
+        <a href="#faq">faq</a>
+        <a class="keep" href="/support">support</a>
       </nav>
-      <a class="pill" href="#download" data-app-store="site-nav" data-magnetic>Get the app</a>
+      <a class="btn btn-small" href="#download" data-app-store="site-nav">get the app</a>
     </div>
-    <div class="progress" aria-hidden="true"></div>
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero grain" aria-labelledby="hero-title">
+      <canvas class="moon" data-moon aria-hidden="true"></canvas>
       <div class="wrap">
-        <div>
-          <p class="eyebrow" data-enter style="--d: 0ms">A fitness community for everyone</p>
-          <h1 id="hero-title"><span class="w" style="--i:0">Find</span> <span class="w" style="--i:1">your</span> <span class="w" style="--i:2">people.</span> <span class="h1-sub"><span class="w" style="--i:3">Work out,</span> <span class="w" style="--i:4">lift,</span> <span class="w" style="--i:5">run</span> <span class="w" style="--i:6">or race.</span></span></h1>
-          <p class="lead" data-enter style="--d: 520ms">Gloaton is a free app for people who train, at any level. Meet the people at your gym, join a club, find a coach, and watch your training add up. <strong>Racing is welcome, never required.</strong></p>
-          <div data-enter style="--d: 660ms">
-            <div class="store"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6840206697?pt=129833012&amp;ct=site-hero&amp;mt=8" data-magnetic><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" width="169" height="56"></a><span class="store-soon" data-magnetic>Coming soon to the App Store</span><a class="text-link" href="#community">See what's inside<span class="arrow" aria-hidden="true">↓</span></a></div>
-            <p class="fine">Free, with no ads. For iPhone. Apple Watch is optional.</p>
-          </div>
-        </div>
-        <div class="hero-stage" data-tilt>
-          <div class="dev dev-back"><div class="tilt"><div class="phone"><div class="phone-screen"><img src="/img/iphone-gym-640.webp" srcset="/img/iphone-gym-420.webp 420w, /img/iphone-gym-640.webp 640w, /img/iphone-gym-900.webp 900w" sizes="(max-width: 480px) 220px, 270px" width="640" height="1391"  decoding="async" alt="A gym&#x27;s page: Riverside Strength Club on a map, and the 14 people who train there."></div></div></div></div>
-          <div class="dev dev-phone"><div class="tilt"><div class="phone"><div class="phone-screen"><img src="/img/iphone-home-640.webp" srcset="/img/iphone-home-420.webp 420w, /img/iphone-home-640.webp 640w, /img/iphone-home-900.webp 900w" sizes="(max-width: 480px) 240px, 300px" width="640" height="1391" fetchpriority="high" decoding="async" alt="Home on iPhone: 6 workouts this week against a goal of 4, your gym, and news from your people."></div></div></div></div>
-          <div class="dev dev-chip" aria-hidden="true"><div class="chip chip-person"><span class="avatar">MO</span><span>Maya Okafor<b>Lifting on Saturday?</b></span></div></div>
-          <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">
-            <span class="visually-hidden">Pause animations</span>
-            <svg class="pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
-            <svg class="play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 3 1.5z" fill="currentColor"/></svg>
-          </button>
-        </div>
+        <h1 id="hero-title"><span class="visually-hidden">Find your people.</span><span class="dots" aria-hidden="true"><svg style="--c:18" viewBox="0 0 180 90"><path style="--i:0" d="M20.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:1" d="M50.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M50.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M50.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M50.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M50.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M50.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:2" d="M70.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M70.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M70.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M70.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M70.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:3" d="M170.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M140.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M130.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M130.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M130.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M140.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/></svg><svg style="--c:22" viewBox="0 0 220 90"><path style="--i:4" d="M0.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 75a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:5" d="M70.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M70.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:6" d="M120.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M130.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M140.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:7" d="M180.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M190.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/></svg><svg style="--c:33" viewBox="0 0 330 90"><path style="--i:8" d="M0.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 75a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:9" d="M70.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M70.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M70.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:10" d="M130.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M140.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M130.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M140.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:11" d="M180.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M190.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M190.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 75a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:12" d="M240.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M240.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M240.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M240.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M240.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M240.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M240.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:13" d="M270.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M260.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M300.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M260.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M300.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M260.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:14" d="M320.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/></svg></span></h1>
+        <p class="sub">work out, lift, run or race.</p>
+        <p class="lead">Gloaton is a free app for people who train, at any level. Meet the people at your gym, join a club, find a coach, and watch your training add up. <strong>Racing is welcome, never required.</strong></p>
+        <div class="store"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6840206697?pt=129833012&amp;ct=site-hero&amp;mt=8"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/white/en-us" alt="Download on the App Store" width="169" height="56"></a><span class="store-soon">coming soon to the App Store</span><a class="text-link" href="#community">see what's inside</a></div>
+        <p class="fine">Free, with no ads. For iPhone. Apple Watch is optional.</p>
       </div>
     </section>
 
-    <section class="moves" aria-label="Ways to train">
-      <p class="visually-hidden">Lift, run, walk, ride, swim, row, hike or race; yoga, HIIT and Pilates too.</p>
-      <div class="marquee" data-marquee aria-hidden="true"><div class="marquee-track"><div class="marquee-set"><span class="k">Lift</span><i></i><span class="t">Run</span><i></i><span class="k">Walk</span><i></i><span class="t">Ride</span><i></i><span class="k">Swim</span><i></i><span class="t">Row</span><i></i><span class="k">Yoga</span><i></i><span class="t">HIIT</span><i></i><span class="k">Hike</span><i></i><span class="t">Pilates</span><i></i><span class="k">Race</span><i></i></div><div class="marquee-set"><span class="k">Lift</span><i></i><span class="t">Run</span><i></i><span class="k">Walk</span><i></i><span class="t">Ride</span><i></i><span class="k">Swim</span><i></i><span class="t">Row</span><i></i><span class="k">Yoga</span><i></i><span class="t">HIIT</span><i></i><span class="k">Hike</span><i></i><span class="t">Pilates</span><i></i><span class="k">Race</span><i></i></div><div class="marquee-set"><span class="k">Lift</span><i></i><span class="t">Run</span><i></i><span class="k">Walk</span><i></i><span class="t">Ride</span><i></i><span class="k">Swim</span><i></i><span class="t">Row</span><i></i><span class="k">Yoga</span><i></i><span class="t">HIIT</span><i></i><span class="k">Hike</span><i></i><span class="t">Pilates</span><i></i><span class="k">Race</span><i></i></div></div></div>
-      <div class="wrap"><p class="moves-line"><strong>However you move, it counts.</strong> Gloaton adds up the workouts your apps and watches save to Apple Health.</p></div>
+    <section class="moves" aria-labelledby="moves-title">
+      <div class="wrap">
+        <h2 id="moves-title" class="visually-hidden">However you move, it counts</h2>
+        <ul class="move-list" data-lights-on>
+          <li>lift</li><li>run</li><li>walk</li><li>ride</li><li>swim</li><li>row</li><li>yoga</li><li>HIIT</li><li>hike</li><li>Pilates</li><li>race</li>
+        </ul>
+        <p class="moves-line"><strong>However you move, it counts.</strong> Gloaton adds up the workouts your apps and watches save to Apple Health.</p>
+      </div>
     </section>
 
-    <!-- Everyday training and people: the light half of the page. -->
-    <div class="day">
+    <!-- People and everyday training: the white half of the page. The black runs out into it in dots. -->
+    <div class="edge" aria-hidden="true"></div>
+    <div class="light">
     <section id="community" aria-labelledby="community-title">
-      <div class="wrap feature">
-        <div class="feature-text" data-reveal>
-          <p class="eyebrow">Community</p>
-          <h2 id="community-title">Training is better with company.</h2>
+      <div class="wrap">
+        <div class="head" data-reveal>
+          <h2 id="community-title">training is better with company.</h2>
           <p class="lead">Connect with friends, meet the people at your gym, and cheer each other on. Share as much or as little as you like. Community is optional.</p>
-          <div class="mini">
-            <div><h3>Gyms</h3><p>Add up to three gyms you train at, and see who else trains there.</p></div>
-            <div><h3>Clubs</h3><p>Start one for your run crew, lifting group or class, with its own board and events.</p></div>
-            <div><h3>Events</h3><p>Host a workout or a meetup, invite people with a link, and see who's going.</p></div>
-            <div><h3>Coaches</h3><p>Find help with strength, running or a first race, and message your coach in the app.</p></div>
-            <div><h3>Messages and kudos</h3><p>Talk with your connections, and celebrate when they hit a new best.</p></div>
-            <div><h3>City boards</h3><p>Ask, answer and make plans with people who train near you.</p></div>
-          </div>
-          <p class="note">Report or block anyone from their profile. A person reviews every report within 24 hours.</p>
         </div>
-        <div class="duo" data-reveal>
-          <div class="phone" data-parallax style="--speed: 30"><div class="phone-screen"><img src="/img/iphone-community-640.webp" srcset="/img/iphone-community-420.webp 420w, /img/iphone-community-640.webp 640w, /img/iphone-community-900.webp 900w" sizes="(max-width: 560px) 230px, 290px" width="640" height="1391" loading="lazy" decoding="async" alt="Community on iPhone: gyms, coaching, clubs, finding a partner, challenges, leaderboards, races and boards."></div></div>
-          <div class="phone" data-parallax style="--speed: 70"><div class="phone-screen"><img src="/img/iphone-coach-640.webp" srcset="/img/iphone-coach-420.webp 420w, /img/iphone-coach-640.webp 640w, /img/iphone-coach-900.webp 900w" sizes="(max-width: 560px) 230px, 290px" width="640" height="1391" loading="lazy" decoding="async" alt="A coach&#x27;s profile: Maya Okafor, a verified coach in Chicago, with a Message button."></div></div>
+        <div class="split">
+          <div>
+            <dl class="rows" data-reveal>
+              <div><dt>gyms</dt><dd>Add up to three gyms you train at, and see who else trains there.</dd></div>
+              <div><dt>clubs</dt><dd>Start one for your run crew, lifting group or class, with its own board and events.</dd></div>
+              <div><dt>events</dt><dd>Host a workout or a meetup, invite people with a link, and see who's going.</dd></div>
+              <div><dt>coaches</dt><dd>Find help with strength, running or a first race, and message your coach in the app.</dd></div>
+              <div><dt>messages</dt><dd>Talk with your connections, and celebrate when they hit a new best.</dd></div>
+              <div><dt>city boards</dt><dd>Ask, answer and make plans with people who train near you.</dd></div>
+            </dl>
+            <p class="note" data-reveal>Report or block anyone from their profile. A person reviews every report within 24 hours.</p>
+          </div>
+          <div class="duo" data-reveal>
+            <div class="phone"><div class="phone-screen"><img src="/img/iphone-community-640.webp" srcset="/img/iphone-community-420.webp 420w, /img/iphone-community-640.webp 640w, /img/iphone-community-900.webp 900w" sizes="(max-width: 560px) 230px, 290px" width="640" height="1391" loading="lazy" decoding="async" alt="Community on iPhone: two gyms, two coaches, three events and a race near Chicago, and a new message from a coach."></div></div>
+            <div class="phone"><div class="phone-screen"><img src="/img/iphone-chat-640.webp" srcset="/img/iphone-chat-420.webp 420w, /img/iphone-chat-640.webp 640w, /img/iphone-chat-900.webp 900w" sizes="(max-width: 560px) 230px, 290px" width="640" height="1391" loading="lazy" decoding="async" alt="A chat with a coach: Maya Okafor suggests two short sled sessions for the week."></div></div>
+          </div>
         </div>
       </div>
     </section>
 
     <section id="training" aria-labelledby="training-title">
-      <div class="wrap feature flip">
-        <div class="feature-text" data-reveal>
-          <p class="eyebrow">Training</p>
-          <h2 id="training-title">Every workout counts.</h2>
-          <p class="lead">A heavy day, a long run, a yoga class or a brisk walk. Set a weekly goal that fits your life, and see it all in one place.</p>
-          <ul class="ticks">
-            <li><strong>Your goal, your way:</strong> workouts, minutes or distance run. One workout a week is a goal.</li>
-            <li><strong>Rest is part of it:</strong> one week off won't break your streak.</li>
-            <li><strong>Keep the apps you like.</strong> If they save workouts to Apple Health, Gloaton counts them.</li>
-            <li><strong>Race yourself:</strong> time a run from 1 km to 10 km, or 1,000 m on a rower, and watch your best improve.</li>
-          </ul>
+      <div class="wrap">
+        <div class="split flip">
+          <div>
+            <div class="head" data-reveal>
+              <h2 id="training-title">every workout counts.</h2>
+              <p class="lead">A heavy day, a long run, a yoga class or a brisk walk. Set a weekly goal that fits your life, and see it all in one place.</p>
+            </div>
+            <figure class="weeks" data-reveal>
+              <svg viewBox="0 0 240 140" aria-hidden="true"><circle cx="10" cy="10" r="8.6"/><circle cx="10" cy="30" r="2"/><circle cx="10" cy="50" r="8.6"/><circle cx="10" cy="70" r="2"/><circle cx="10" cy="90" r="8.6"/><circle cx="10" cy="110" r="2"/><circle cx="10" cy="130" r="8.6"/><circle cx="30" cy="10" r="8.6"/><circle cx="30" cy="30" r="8.6"/><circle cx="30" cy="50" r="2"/><circle cx="30" cy="70" r="8.6"/><circle cx="30" cy="90" r="2"/><circle cx="30" cy="110" r="8.6"/><circle cx="30" cy="130" r="2"/><circle cx="50" cy="10" r="2"/><circle cx="50" cy="30" r="8.6"/><circle cx="50" cy="50" r="2"/><circle cx="50" cy="70" r="8.6"/><circle cx="50" cy="90" r="8.6"/><circle cx="50" cy="110" r="2"/><circle cx="50" cy="130" r="8.6"/><circle cx="70" cy="10" r="8.6"/><circle cx="70" cy="30" r="2"/><circle cx="70" cy="50" r="8.6"/><circle cx="70" cy="70" r="8.6"/><circle cx="70" cy="90" r="2"/><circle cx="70" cy="110" r="8.6"/><circle cx="70" cy="130" r="2"/><circle cx="90" cy="10" r="8.6"/><circle cx="90" cy="30" r="2"/><circle cx="90" cy="50" r="8.6"/><circle cx="90" cy="70" r="2"/><circle cx="90" cy="90" r="8.6"/><circle cx="90" cy="110" r="8.6"/><circle cx="90" cy="130" r="2"/><circle cx="110" cy="10" r="8.6"/><circle cx="110" cy="30" r="8.6"/><circle cx="110" cy="50" r="2"/><circle cx="110" cy="70" r="8.6"/><circle cx="110" cy="90" r="2"/><circle cx="110" cy="110" r="8.6"/><circle cx="110" cy="130" r="8.6"/><circle cx="130" cy="10" r="8.6"/><circle cx="130" cy="30" r="2"/><circle cx="130" cy="50" r="8.6"/><circle cx="130" cy="70" r="2"/><circle cx="130" cy="90" r="8.6"/><circle cx="130" cy="110" r="2"/><circle cx="130" cy="130" r="8.6"/><circle cx="150" cy="10" r="2"/><circle cx="150" cy="30" r="2"/><circle cx="150" cy="50" r="2"/><circle cx="150" cy="70" r="2"/><circle cx="150" cy="90" r="2"/><circle cx="150" cy="110" r="2"/><circle cx="150" cy="130" r="2"/><circle cx="170" cy="10" r="2"/><circle cx="170" cy="30" r="8.6"/><circle cx="170" cy="50" r="2"/><circle cx="170" cy="70" r="8.6"/><circle cx="170" cy="90" r="2"/><circle cx="170" cy="110" r="8.6"/><circle cx="170" cy="130" r="2"/><circle cx="190" cy="10" r="8.6"/><circle cx="190" cy="30" r="2"/><circle cx="190" cy="50" r="8.6"/><circle cx="190" cy="70" r="8.6"/><circle cx="190" cy="90" r="2"/><circle cx="190" cy="110" r="8.6"/><circle cx="190" cy="130" r="2"/><circle cx="210" cy="10" r="8.6"/><circle cx="210" cy="30" r="8.6"/><circle cx="210" cy="50" r="2"/><circle cx="210" cy="70" r="8.6"/><circle cx="210" cy="90" r="8.6"/><circle cx="210" cy="110" r="2"/><circle cx="210" cy="130" r="8.6"/><circle cx="230" cy="10" r="8.6"/><circle cx="230" cy="30" r="2"/><circle cx="230" cy="50" r="8.6"/><circle cx="230" cy="70" r="2"/><circle cx="230" cy="90" r="8.6"/><circle cx="230" cy="110" r="8.6"/><circle cx="230" cy="130" r="8.6"/></svg>
+              <figcaption>twelve weeks. one off. still a streak.</figcaption>
+            </figure>
+          </div>
+          <div class="duo" data-reveal>
+            <div class="phone"><div class="phone-screen"><img src="/img/iphone-training-640.webp" srcset="/img/iphone-training-420.webp 420w, /img/iphone-training-640.webp 640w, /img/iphone-training-900.webp 900w" sizes="(max-width: 560px) 230px, 290px" width="640" height="1391" loading="lazy" decoding="async" alt="Training on iPhone: a month's workout mix, with time spent running, lifting, walking, rowing, on cardio and cycling."></div></div>
+            <div class="phone"><div class="phone-screen"><img src="/img/iphone-bests-640.webp" srcset="/img/iphone-bests-420.webp 420w, /img/iphone-bests-640.webp 640w, /img/iphone-bests-900.webp 900w" sizes="(max-width: 560px) 230px, 290px" width="640" height="1391" loading="lazy" decoding="async" alt="A 1 km best on iPhone: ten tries on a chart, the fastest 4:19, and 0:22 quicker since June."></div></div>
+          </div>
         </div>
-        <div class="duo" data-reveal>
-          <div class="phone" data-parallax style="--speed: 30"><div class="phone-screen"><img src="/img/iphone-training-640.webp" srcset="/img/iphone-training-420.webp 420w, /img/iphone-training-640.webp 640w, /img/iphone-training-900.webp 900w" sizes="(max-width: 560px) 230px, 290px" width="640" height="1391" loading="lazy" decoding="async" alt="Training on iPhone: a month of running, strength, HIIT, walking, rowing, a race and cycling, with the time spent on each."></div></div>
-          <div class="phone" data-parallax style="--speed: 70"><div class="phone-screen"><img src="/img/iphone-progress-640.webp" srcset="/img/iphone-progress-420.webp 420w, /img/iphone-progress-640.webp 640w, /img/iphone-progress-900.webp 900w" sizes="(max-width: 560px) 230px, 290px" width="640" height="1391" loading="lazy" decoding="async" alt="A 1 km best getting faster over 10 tries, from June to November."></div></div>
-          <div class="chip chip-c" aria-hidden="true" data-parallax style="--speed: 110">Fastest 1 km<b>4:19 <span class="ahead">−0:22</span></b></div>
-        </div>
+        <dl class="rows rows-2" data-reveal>
+          <div><dt>your goal, your way</dt><dd>Workouts, minutes or distance run. One workout a week is a goal.</dd></div>
+          <div><dt>rest is part of it</dt><dd>One week off won't break your streak.</dd></div>
+          <div><dt>keep the apps you like</dt><dd>If they save workouts to Apple Health, Gloaton counts them.</dd></div>
+          <div><dt>race yourself</dt><dd>Time a run from 1 km to 10 km, or 1,000 m on a rower, and watch your best improve.</dd></div>
+        </dl>
       </div>
     </section>
 
     <section id="start" aria-labelledby="start-title">
       <div class="wrap">
-        <div class="section-head" data-reveal>
-          <p class="eyebrow">For every level</p>
-          <h2 id="start-title">Start where you are.</h2>
+        <div class="head" data-reveal>
+          <h2 id="start-title">start where you are.</h2>
           <p class="lead">There's no pace to hit first and nothing to qualify for.</p>
         </div>
-        <div class="tiles" data-stagger>
-          <div class="tile spot" data-reveal><span class="tile-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><h3>Just starting</h3><p>Set a goal of one workout a week. Reach it, and your streak begins.</p></div>
-          <div class="tile spot" data-reveal><span class="tile-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5v5M6.5 6.5v11M17.5 6.5v11M21 9.5v5M6.5 12h11"/></svg></span><h3>You lift</h3><p>Strength and core sessions count toward your week, and your gym has its own page and people.</p></div>
-          <div class="tile spot" data-reveal><span class="tile-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19.5c8 0 0-7.5 7-7.5s-1-7.5 7-7.5"/><circle cx="5" cy="19.5" r="1.5" fill="currentColor"/><circle cx="19" cy="4.5" r="1.5" fill="currentColor"/></svg></span><h3>You run</h3><p>Weekly distance, VO2 max from Apple Health, and timed bests from 1 km to 10 km.</p></div>
-          <div class="tile spot" data-reveal><span class="tile-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5c3-3 6 3 9 0s6-3 9 0M3 15.5c3-3 6 3 9 0s6-3 9 0"/></svg></span><h3>You do something else</h3><p>Walks, hikes, rides, swims, yoga and Pilates count as workouts too.</p></div>
-          <div class="tile spot" data-reveal><span class="tile-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5v-4M9.5 2.5h5"/></svg></span><h3>You race</h3><p>Plan every split of a hybrid fitness race, and time it from your wrist. <a href="#watch">Try the watch</a>.</p></div>
-          <div class="tile spot" data-reveal><span class="tile-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9.5L12 4l8 5.5V20M4 20h16M9.5 20v-6h5v6"/></svg></span><h3>You coach or run a gym</h3><p>Claim your gym's page, or add a coach section to your profile. Both are free.</p></div>
-        </div>
+        <ul class="cells" data-reveal>
+          <li><h3>just starting</h3><p>Set a goal of one workout a week. Reach it, and your streak begins.</p></li>
+          <li><h3>you lift</h3><p>Strength and core sessions count toward your week, and your gym has its own page and people.</p></li>
+          <li><h3>you run</h3><p>Weekly distance, VO2 max from Apple Health, and timed bests from 1 km to 10 km.</p></li>
+          <li><h3>you do something else</h3><p>Walks, hikes, rides, swims, yoga and Pilates count as workouts too.</p></li>
+          <li><h3>you race</h3><p>Plan every split of a hybrid fitness race, and time it from your wrist. <a href="#watch">Try the watch</a>.</p></li>
+          <li><h3>you coach or run a gym</h3><p>Claim your gym's page, or add a coach section to your profile. Both are free.</p></li>
+        </ul>
       </div>
     </section>
     </div>
+    <div class="edge edge-up" aria-hidden="true"></div>
 
+    <!-- The only place on the page with colour: a race. -->
     <section id="watch" class="demo" aria-labelledby="watch-title">
       <div class="wrap">
-        <div class="demo-head" data-reveal>
-          <p class="eyebrow">When you want to race</p>
-          <h2 id="watch-title">Race day, on your wrist.</h2>
+        <div class="head" data-reveal>
+          <h2 id="watch-title">the lights come on when you race.</h2>
           <p class="lead">A hybrid fitness race is eight 1 km runs with a workout after each. Gloaton times every part on Apple Watch. Try it: press the orange Action button to start, then once for every transition.</p>
         </div>
-        <div class="demo-stage">
-          <div class="callouts callouts-left" data-reveal>
-            <div class="callout" data-callout="action"><h3><span class="key-dot" style="background: #ff7a2e"></span>Action button</h3><p>One press per transition, on Apple Watch Ultra.</p></div>
-            <div class="callout" data-callout="tap"><h3>Double Tap or Next</h3><p>Double Tap on Series 9 and Ultra 2 or later. Every watch gets an on-screen Next button.</p></div>
+        <div class="demo-watch">
+          <canvas class="lights" data-lights aria-hidden="true"></canvas>
+          <div class="watch band"><div class="watch-case"><i class="crown"></i><i class="side-btn"></i><i class="action-btn"></i>
+            <div class="screen"><img src="/img/watch-start-422.webp" srcset="/img/watch-start-300.webp 300w, /img/watch-start-422.webp 422w" sizes="(max-width: 560px) 220px, 290px" width="422" height="514" loading="lazy" decoding="async" alt="The Gloaton start screen on Apple Watch: Singles, Open Men, a 1:25:00 goal and a start button."></div>
+            <button class="hot hot-action" type="button" data-press aria-label="Action button: start, or move to the next segment"></button>
+            <button class="hot hot-crown" type="button" data-crown aria-label="Digital Crown: switch between Live, Splits and Totals"></button>
+          </div></div>
+        </div>
+        <div class="demo-controls">
+          <button class="btn" type="button" data-press><span data-press-label>start the race</span></button>
+          <div class="demo-mid">
+            <div class="strip demo-strip" aria-hidden="true"><i class="r" style="--t:300;--i:0"></i><i class="x" style="--t:45;--i:1"></i><i class="s" style="--t:270;--i:2"></i><i class="x" style="--t:45;--i:3"></i><i class="r" style="--t:300;--i:4"></i><i class="x" style="--t:45;--i:5"></i><i class="s" style="--t:180;--i:6"></i><i class="x" style="--t:45;--i:7"></i><i class="r" style="--t:300;--i:8"></i><i class="x" style="--t:45;--i:9"></i><i class="s" style="--t:270;--i:10"></i><i class="x" style="--t:45;--i:11"></i><i class="r" style="--t:300;--i:12"></i><i class="x" style="--t:45;--i:13"></i><i class="s" style="--t:300;--i:14"></i><i class="x" style="--t:45;--i:15"></i><i class="r" style="--t:300;--i:16"></i><i class="x" style="--t:45;--i:17"></i><i class="s" style="--t:280;--i:18"></i><i class="x" style="--t:45;--i:19"></i><i class="r" style="--t:300;--i:20"></i><i class="x" style="--t:45;--i:21"></i><i class="s" style="--t:120;--i:22"></i><i class="x" style="--t:45;--i:23"></i><i class="r" style="--t:300;--i:24"></i><i class="x" style="--t:45;--i:25"></i><i class="s" style="--t:270;--i:26"></i><i class="x" style="--t:45;--i:27"></i><i class="r" style="--t:300;--i:28"></i><i class="x" style="--t:45;--i:29"></i><i class="s" style="--t:360;--i:30"></i></div>
+            <p class="demo-status"><span data-status aria-live="polite">ready. press <b>0</b> of 32</span> <span class="demo-note">Race time runs fast here.</span></p>
           </div>
-          <div class="demo-watch" data-reveal style="--d: 100ms">
-            <div class="watch band"><div class="watch-case"><i class="crown"></i><i class="side-btn"></i><i class="action-btn"></i>
-              <div class="screen"><img src="/img/watch-start-422.webp" srcset="/img/watch-start-300.webp 300w, /img/watch-start-422.webp 422w" sizes="(max-width: 560px) 220px, 290px" width="422" height="514" loading="lazy" decoding="async" alt="The Gloaton start screen on Apple Watch: Singles, Open Men, a 1:25:00 goal and a Start button."></div>
-              <button class="hot hot-action" type="button" data-press aria-label="Action button: start, or move to the next segment"></button>
-              <button class="hot hot-crown" type="button" data-crown aria-label="Digital Crown: switch between Live, Splits and Totals"></button>
-            </div></div>
-          </div>
-          <div class="callouts callouts-right" data-reveal style="--d: 160ms">
-            <div class="callout" data-callout="crown"><h3>Digital Crown</h3><p>Turn it for every split so far, or your totals and estimated finish.</p></div>
-            <div class="callout" data-callout="undo"><h3>Undo</h3><p>Pressed too early? Undo it, and the time goes back where it was.</p></div>
-          </div>
-          <div class="demo-controls" data-reveal style="--d: 200ms">
-            <button class="press-btn" type="button" data-press><span class="press-ring" aria-hidden="true"></span><span data-press-label>Start the race</span></button>
-            <div>
-              <div class="strip demo-strip" aria-hidden="true"><i class="r" style="--t:300;--i:0"></i><i class="x" style="--t:45;--i:1"></i><i class="s" style="--t:270;--i:2"></i><i class="x" style="--t:45;--i:3"></i><i class="r" style="--t:300;--i:4"></i><i class="x" style="--t:45;--i:5"></i><i class="s" style="--t:180;--i:6"></i><i class="x" style="--t:45;--i:7"></i><i class="r" style="--t:300;--i:8"></i><i class="x" style="--t:45;--i:9"></i><i class="s" style="--t:270;--i:10"></i><i class="x" style="--t:45;--i:11"></i><i class="r" style="--t:300;--i:12"></i><i class="x" style="--t:45;--i:13"></i><i class="s" style="--t:300;--i:14"></i><i class="x" style="--t:45;--i:15"></i><i class="r" style="--t:300;--i:16"></i><i class="x" style="--t:45;--i:17"></i><i class="s" style="--t:280;--i:18"></i><i class="x" style="--t:45;--i:19"></i><i class="r" style="--t:300;--i:20"></i><i class="x" style="--t:45;--i:21"></i><i class="s" style="--t:120;--i:22"></i><i class="x" style="--t:45;--i:23"></i><i class="r" style="--t:300;--i:24"></i><i class="x" style="--t:45;--i:25"></i><i class="s" style="--t:270;--i:26"></i><i class="x" style="--t:45;--i:27"></i><i class="r" style="--t:300;--i:28"></i><i class="x" style="--t:45;--i:29"></i><i class="s" style="--t:360;--i:30"></i></div>
-              <p class="demo-status"><span data-status aria-live="polite">Ready · Press <b>0</b> of 32</span> <span class="demo-note">· Race time runs fast here.</span></p>
-            </div>
-            <div class="demo-side">
-              <button class="ghost-btn" type="button" data-crown>Turn crown</button>
-              <button class="ghost-btn" type="button" data-undo disabled>Undo</button>
-              <button class="ghost-btn" type="button" data-restart hidden>Restart</button>
-            </div>
+          <div class="demo-side">
+            <button class="btn btn-second btn-small" type="button" data-crown>turn the crown</button>
+            <button class="btn btn-second btn-small" type="button" data-undo disabled>undo</button>
+            <button class="btn btn-second btn-small" type="button" data-restart hidden>restart</button>
           </div>
         </div>
+        <dl class="rows rows-4" data-reveal>
+          <div data-callout="action"><dt>Action button</dt><dd>One press per transition, on Apple Watch Ultra.</dd></div>
+          <div data-callout="tap"><dt>Double Tap or Next</dt><dd>Double Tap on Series 9 and Ultra 2 or later. Every watch gets an on-screen Next button.</dd></div>
+          <div data-callout="crown"><dt>Digital Crown</dt><dd>Turn it for every split so far, or your totals and estimated finish.</dd></div>
+          <div data-callout="undo"><dt>Undo</dt><dd>Pressed too early? Undo it, and the time goes back where it was.</dd></div>
+        </dl>
       </div>
     </section>
 
-    <section id="plan" class="alt" aria-labelledby="plan-title">
-      <div class="wrap feature">
-        <div class="feature-text" data-reveal>
-          <p class="eyebrow">Before and after</p>
-          <h2 id="plan-title">Plan it. Race it. Learn from it.</h2>
-          <p class="lead">Your first race or your tenth, solo, in a pair or on a relay team.</p>
-          <ul class="ticks">
-            <li><strong>Set a goal time</strong> and get a realistic target for every run, station and transition.</li>
-            <li><strong>Your bests predict your finish,</strong> allowing for racing tired.</li>
-            <li><strong>See where the time went,</strong> and what to train next.</li>
-            <li><strong>Raced with a COROS watch?</strong> Open its FIT file and see it the same way.</li>
-          </ul>
+    <section id="plan" aria-labelledby="plan-title">
+      <div class="wrap">
+        <div class="split flip">
+          <div>
+            <div class="head" data-reveal>
+              <h2 id="plan-title"><span>plan it.</span> <span>race it.</span> <span>learn from it.</span></h2>
+              <p class="lead">Your first race or your tenth, solo, in a pair or on a relay team. A plan is grey. Once you've raced it, it's in colour.</p>
+            </div>
+            <div class="results" data-reveal>
+              <div class="result">
+                <p class="result-top"><span>planned</span><b>1:25:00</b></p>
+                <div class="strip plan" aria-hidden="true"><i class="r" style="--t:304;--i:0"></i><i class="x" style="--t:33;--i:1"></i><i class="s" style="--t:286;--i:2"></i><i class="x" style="--t:33;--i:3"></i><i class="r" style="--t:304;--i:4"></i><i class="x" style="--t:33;--i:5"></i><i class="s" style="--t:190;--i:6"></i><i class="x" style="--t:33;--i:7"></i><i class="r" style="--t:304;--i:8"></i><i class="x" style="--t:33;--i:9"></i><i class="s" style="--t:286;--i:10"></i><i class="x" style="--t:33;--i:11"></i><i class="r" style="--t:304;--i:12"></i><i class="x" style="--t:33;--i:13"></i><i class="s" style="--t:317;--i:14"></i><i class="x" style="--t:33;--i:15"></i><i class="r" style="--t:304;--i:16"></i><i class="x" style="--t:33;--i:17"></i><i class="s" style="--t:296;--i:18"></i><i class="x" style="--t:33;--i:19"></i><i class="r" style="--t:304;--i:20"></i><i class="x" style="--t:33;--i:21"></i><i class="s" style="--t:127;--i:22"></i><i class="x" style="--t:33;--i:23"></i><i class="r" style="--t:304;--i:24"></i><i class="x" style="--t:33;--i:25"></i><i class="s" style="--t:286;--i:26"></i><i class="x" style="--t:33;--i:27"></i><i class="r" style="--t:304;--i:28"></i><i class="x" style="--t:33;--i:29"></i><i class="s" style="--t:381;--i:30"></i></div>
+                <p class="result-parts"><span><i class="pd r"></i>runs 40:29</span><span><i class="pd s"></i>stations 36:09</span><span><i class="pd x"></i>transitions 8:20</span></p>
+              </div>
+              <div class="result raced">
+                <p class="result-top"><span>raced</span><b>1:27:04</b></p>
+                <div class="strip" aria-hidden="true"><i class="r" style="--t:310;--i:0"></i><i class="x" style="--t:34;--i:1"></i><i class="s" style="--t:294;--i:2"></i><i class="x" style="--t:34;--i:3"></i><i class="r" style="--t:310;--i:4"></i><i class="x" style="--t:34;--i:5"></i><i class="s" style="--t:196;--i:6"></i><i class="x" style="--t:34;--i:7"></i><i class="r" style="--t:310;--i:8"></i><i class="x" style="--t:34;--i:9"></i><i class="s" style="--t:294;--i:10"></i><i class="x" style="--t:34;--i:11"></i><i class="r" style="--t:310;--i:12"></i><i class="x" style="--t:34;--i:13"></i><i class="s" style="--t:327;--i:14"></i><i class="x" style="--t:34;--i:15"></i><i class="r" style="--t:310;--i:16"></i><i class="x" style="--t:34;--i:17"></i><i class="s" style="--t:305;--i:18"></i><i class="x" style="--t:34;--i:19"></i><i class="r" style="--t:310;--i:20"></i><i class="x" style="--t:34;--i:21"></i><i class="s" style="--t:131;--i:22"></i><i class="x" style="--t:34;--i:23"></i><i class="r" style="--t:310;--i:24"></i><i class="x" style="--t:34;--i:25"></i><i class="s" style="--t:294;--i:26"></i><i class="x" style="--t:34;--i:27"></i><i class="r" style="--t:310;--i:28"></i><i class="x" style="--t:34;--i:29"></i><i class="s" style="--t:392;--i:30"></i></div>
+                <p class="result-parts"><span><i class="pd r"></i>runs 41:16</span><span><i class="pd s"></i>stations 37:14</span><span><i class="pd x"></i>transitions 8:33</span></p>
+                <p class="result-say">behind by 2:04. now you know where.</p>
+              </div>
+            </div>
+          </div>
+          <div class="duo" data-reveal>
+            <div class="phone"><div class="phone-screen"><img src="/img/iphone-splits-640.webp" srcset="/img/iphone-splits-420.webp 420w, /img/iphone-splits-640.webp 640w, /img/iphone-splits-900.webp 900w" sizes="(max-width: 560px) 230px, 290px" width="640" height="1391" loading="lazy" decoding="async" alt="Splits on iPhone: a 1:25:00 goal, and a target time for every run and station."></div></div>
+            <div class="phone"><div class="phone-screen"><img src="/img/iphone-race-640.webp" srcset="/img/iphone-race-420.webp 420w, /img/iphone-race-640.webp 640w, /img/iphone-race-900.webp 900w" sizes="(max-width: 560px) 230px, 290px" width="640" height="1391" loading="lazy" decoding="async" alt="A finished race on iPhone: 1:27:04 against a 1:25:00 goal, and what to train next."></div></div>
+          </div>
         </div>
-        <div class="duo" data-reveal>
-          <div class="phone" data-parallax style="--speed: 30"><div class="phone-screen"><img src="/img/iphone-splits-640.webp" srcset="/img/iphone-splits-420.webp 420w, /img/iphone-splits-640.webp 640w, /img/iphone-splits-900.webp 900w" sizes="(max-width: 560px) 230px, 290px" width="640" height="1391" loading="lazy" decoding="async" alt="Splits: a 1:23:56 goal finish, and a target time for every run and station."></div></div>
-          <div class="phone" data-parallax style="--speed: 70"><div class="phone-screen"><img src="/img/iphone-race-640.webp" srcset="/img/iphone-race-420.webp 420w, /img/iphone-race-640.webp 640w, /img/iphone-race-900.webp 900w" sizes="(max-width: 560px) 230px, 290px" width="640" height="1391" loading="lazy" decoding="async" alt="A finished race: 1:27:04 against a 1:25:00 goal, and what to train next."></div></div>
-          <div class="chip chip-c" aria-hidden="true" data-parallax style="--speed: 110">What to train<b>Wall Balls <span class="behind">+0:22</span></b></div>
-        </div>
+        <dl class="rows rows-2" data-reveal>
+          <div><dt>set a goal time</dt><dd>Get a realistic target for every run, station and transition.</dd></div>
+          <div><dt>see your likely finish</dt><dd>Your bests predict it, allowing for racing tired.</dd></div>
+          <div><dt>see where the time went</dt><dd>And what to train next.</dd></div>
+          <div><dt>raced with a COROS watch?</dt><dd>Open its FIT file and see it the same way.</dd></div>
+        </dl>
       </div>
     </section>
 
     <section id="everyone" aria-labelledby="everyone-title">
       <div class="wrap">
-        <div class="open-card spot" data-reveal>
-          <div class="open-head">
-            <p class="eyebrow">Our aim</p>
-            <h2 id="everyone-title">Fitness belongs to everyone.</h2>
-            <p class="lead">We want anyone, anywhere, to be able to track their training and find people to train with. We're not there yet. Here's where we are today.</p>
-          </div>
-          <div class="mini open-list">
-            <div><h3>Free</h3><p>No ads, and nothing to buy in the app.</p></div>
-            <div><h3>No watch needed</h3><p>The iPhone app works on its own. Apple Watch adds race timing and guided sessions.</p></div>
-            <div><h3>Built to be usable</h3><p>VoiceOver, larger text, higher contrast and reduced motion. Colour is never the only sign.</p></div>
-            <div><h3>You choose what's seen</h3><p>Decide who sees your bests and your gyms, or skip Community altogether.</p></div>
-            <div><h3>In most countries</h3><p>Anyone can use the app and its training tools. City boards and leaderboards cover the US, Canada, the UK and Ireland so far.</p></div>
-            <div><h3>Still to do</h3><p>Gloaton is on iPhone only, and in English only. <a href="/support">Tell us</a> what would open it up for you.</p></div>
-          </div>
+        <div class="head" data-reveal>
+          <h2 id="everyone-title">fitness belongs to everyone.</h2>
+          <p class="lead">We want anyone, anywhere, to be able to track their training and find people to train with. We're not there yet. Here's where we are today.</p>
         </div>
+        <dl class="rows rows-2" data-reveal>
+          <div><dt>free</dt><dd>No ads, and nothing to buy in the app.</dd></div>
+          <div><dt>no watch needed</dt><dd>The iPhone app works on its own. Apple Watch adds race timing and guided sessions.</dd></div>
+          <div><dt>built to be usable</dt><dd>VoiceOver, larger text, higher contrast and reduced motion. Colour is never the only sign.</dd></div>
+          <div><dt>you choose what's seen</dt><dd>Decide who sees your bests and your gyms, or skip Community altogether.</dd></div>
+          <div><dt>in most countries</dt><dd>Anyone can use the app and its training tools. City boards and leaderboards cover the US, Canada, the UK and Ireland so far.</dd></div>
+          <div><dt>still to do</dt><dd>Gloaton is on iPhone only, and in English only. <a href="/support">Tell us</a> what would open it up for you.</dd></div>
+        </dl>
       </div>
     </section>
 
-    <section id="faq" class="alt" aria-labelledby="faq-title">
+    <section id="faq" aria-labelledby="faq-title">
       <div class="wrap faq">
         <div data-reveal>
-          <p class="eyebrow">FAQ</p>
-          <h2 id="faq-title">Questions, answered.</h2>
+          <h2 id="faq-title">ask away.</h2>
           <p class="lead">Something else? <a href="/support">Visit Support</a> or email <a href="mailto:help@gloaton.com?subject=Gloaton">help@gloaton.com</a>.</p>
         </div>
         <div class="faq-list" data-reveal>
@@ -279,17 +288,13 @@
       </div>
     </section>
 
-    <section id="download" class="download" aria-labelledby="download-title">
+    <section id="download" class="download grain" aria-labelledby="download-title">
+      <canvas class="moon moon-low" data-moon="low" aria-hidden="true"></canvas>
       <div class="wrap">
-        <div class="icon-tile" aria-hidden="true">
-          <svg class="split-mark tile-mark" data-in viewBox="249.24 198.38 551.43 603.71" aria-hidden="true"><g class="half-lower"><path class="lower" fill="#7F9BFF" transform="translate(-11.1 10.09)" d="M763.66 389.26A280 280 0 0 1 260.34 634.74Z"/></g><g class="half-upper"><path class="upper" fill="#FFF" transform="translate(37 -33.62)" d="M260.34 634.74A280 280 0 0 1 763.66 389.26Z"/></g></svg>
-        </div>
-        <h2 id="download-title" data-reveal>Come as you are.</h2>
-        <p class="lead" data-reveal style="--d: 80ms">Gloaton is free for iPhone and Apple Watch.</p>
-        <div data-reveal style="--d: 160ms">
-          <div class="store"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6840206697?pt=129833012&amp;ct=site-download&amp;mt=8" data-magnetic><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" width="169" height="56"></a><span class="store-soon" data-magnetic>Coming soon to the App Store</span></div>
-          <div class="qr"><img src="/img/qr-app-store.svg" width="92" height="92" alt="QR code for Gloaton on the App Store"><span><strong>On a computer?</strong>Scan with your iPhone camera.</span></div>
-        </div>
+        <h2 id="download-title"><span class="visually-hidden">You're already in.</span><span class="dots" aria-hidden="true" data-dots><svg style="--c:30" viewBox="0 0 300 90"><path style="--i:0" d="M0.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 75a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:1" d="M70.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M70.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:2" d="M120.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M130.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M140.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:3" d="M180.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:4" d="M200.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:5" d="M260.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M260.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M260.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/></svg><svg style="--c:36" viewBox="0 0 360 90"><path style="--i:6" d="M10.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:7" d="M60.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:8" d="M80.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:9" d="M140.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M130.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M130.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M140.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M130.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M140.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:10" d="M200.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M190.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:11" d="M290.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M260.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M260.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:12" d="M310.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M320.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M330.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M340.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 75a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M320.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M330.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M340.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/></svg><svg style="--c:9" viewBox="0 0 90 90"><path style="--i:13" d="M0.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:14" d="M20.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M50.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:15" d="M80.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/></svg></span></h2>
+        <p class="sub">any pace. any gym. free on iPhone and Apple Watch.</p>
+        <div class="store"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6840206697?pt=129833012&amp;ct=site-download&amp;mt=8"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/white/en-us" alt="Download on the App Store" width="169" height="56"></a><span class="store-soon">coming soon to the App Store</span></div>
+        <div class="qr"><img src="/img/qr-app-store.svg" width="92" height="92" alt="QR code for Gloaton on the App Store"><span><strong>on a computer?</strong>Scan with your iPhone camera.</span></div>
       </div>
     </section>
   </main>
@@ -297,26 +302,26 @@
   <footer class="site-footer">
     <div class="wrap">
       <div class="footer-top">
-        <a class="brand" href="/" aria-label="Gloaton"><svg class="split-mark" viewBox="249.24 198.38 551.43 603.71" aria-hidden="true"><path class="lower" fill="#7F9BFF" transform="translate(-11.1 10.09)" d="M763.66 389.26A280 280 0 0 1 260.34 634.74Z"/><path class="upper" fill="#FFF" transform="translate(37 -33.62)" d="M260.34 634.74A280 280 0 0 1 763.66 389.26Z"/></svg><svg class="wordmark" viewBox="0 0 668 218" role="img" aria-label="Gloaton"><g fill="none" stroke-width="20" stroke-linecap="butt"><g stroke="currentColor"><circle cx="50" cy="100" r="40"/><circle cx="315" cy="100" r="40"/><circle cx="503" cy="100" r="40"/><path d="M90 50V172A36 36 0 0 1 21.37 187.21M125 150L125 0M233.55 78.21A40 40 0 0 0 162.18 113.02M355 150L355 50M400 150L400 10M380 60L438 60M578 150L578 50M578 100A40 40 0 0 1 658 100V150"/></g><path class="cut" stroke="#7F9BFF" d="M166.45 121.79A40 40 0 0 0 237.82 86.98"/></g></svg></a>
+        <a class="brand" href="/" aria-label="Gloaton home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M5.96 71.48A49 49 0 0 1 94.04 28.52Z"/><circle cx="16.67" cy="77.47" r="5.88"/><circle cx="29.25" cy="71.33" r="5.88"/><circle cx="41.84" cy="65.2" r="5.88"/><circle cx="54.42" cy="59.06" r="5.88"/><circle cx="67" cy="52.92" r="5.88"/><circle cx="79.59" cy="46.79" r="5.88"/><circle cx="92.17" cy="40.65" r="5.88"/><circle cx="29.1" cy="86.99" r="4.62"/><circle cx="41.68" cy="80.85" r="4.62"/><circle cx="54.26" cy="74.71" r="4.62"/><circle cx="66.85" cy="68.57" r="4.62"/><circle cx="79.43" cy="62.44" r="4.62"/><circle cx="92.01" cy="56.3" r="4.62"/><circle cx="54.11" cy="90.36" r="3.36"/><circle cx="66.69" cy="84.23" r="3.36"/><circle cx="79.28" cy="78.09" r="3.36"/></svg><svg style="--c:36" viewBox="0 0 360 90"><path style="--i:0" d="M10.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M0.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M40.4 75a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M10.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M20.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M30.4 85a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:1" d="M60.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M60.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:2" d="M90.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M80.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M120.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M90.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M100.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M110.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:3" d="M150.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M140.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M150.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M160.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M170.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M180.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:4" d="M210.4 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 15a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M200.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M210.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M220.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M230.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:5" d="M260.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M250.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M290.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M260.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M270.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M280.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/><path style="--i:6" d="M310.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M320.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M330.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M340.4 25a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 35a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 45a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 55a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M310.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M350.4 65a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0"/></svg></a>
         <nav class="footer-cols" aria-label="Footer">
           <div>
-            <h2>App</h2>
+            <h2>app</h2>
             <ul>
-              <li><a href="#community">Community</a></li>
-              <li><a href="#training">Training</a></li>
-              <li><a href="#watch">Racing</a></li>
-              <li><a href="#faq">FAQ</a></li>
+              <li><a href="#community">community</a></li>
+              <li><a href="#training">training</a></li>
+              <li><a href="#watch">racing</a></li>
+              <li><a href="#faq">faq</a></li>
             </ul>
           </div>
           <div>
-            <h2>Help</h2>
+            <h2>help</h2>
             <ul>
-              <li><a href="/support">Support</a></li>
+              <li><a href="/support">support</a></li>
               <li><a href="mailto:help@gloaton.com?subject=Gloaton">help@gloaton.com</a></li>
             </ul>
           </div>
           <div>
-            <h2>Legal</h2>
+            <h2>legal</h2>
             <ul>
               <li><a href="/privacy">Privacy Policy</a></li>
               <li><a href="/terms">Community Terms</a></li>
