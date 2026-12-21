@@ -3,9 +3,11 @@
      project's public publishable key, and every number and every send goes through database
      functions that check the signed-in account is an admin (supabase/migrations/*_admin_dashboard.sql
      in the app repo, hyrox_tracker).
-     The apple-mapkit.com sources and 'wasm-unsafe-eval' are for MapKit JS, which shows gym names
-     and their map (admin.js, MAPKIT_TOKEN); Apple lists them under "Implement a Content Security
-     Policy" in "Loading the latest version of MapKit JS". MapKit also adds its own <style> elements.
+     The apple-mapkit.com sources and 'wasm-unsafe-eval' are for MapKit JS, which shows the gym map
+     and names the gyms we have no name of our own for (admin.js, MAPKIT_TOKEN, "Gym names"); our
+     own names come from the database, so they need nothing here. Apple lists those sources under
+     "Implement a Content Security Policy" in "Loading the latest version of MapKit JS". MapKit
+     also adds its own <style> elements.
      Apple's example lets those in with a nonce made for each request, which a static page can't do,
      so style-src-elem allows inline <style> elements instead; style="" attributes stay blocked. -->
 <html lang="en">
@@ -187,6 +189,7 @@
           <h1>Gyms</h1>
           <button class="ghost" type="button" data-refresh="gyms">Refresh</button>
         </div>
+        <p class="muted small credit" data-credit hidden>Gym data from Overture Maps</p>
         <p class="names-note small" id="names-note" hidden></p>
         <div class="with-map" id="gyms-layout">
           <div class="stack">
@@ -201,6 +204,17 @@
               </div>
               <p class="chart-note">Someone asking to run a gym’s page. Check them against the gym: an email at the gym’s own domain, or their name on its website. Waiting ones are oldest first; decided ones go after 90 days.</p>
               <div class="items" id="gc-list"></div>
+            </div>
+            <!-- Gyms in use that aren't in our gym list, or whose entry is gone (gym list, held) -->
+            <div class="card flush">
+              <div class="pad stack tight">
+                <div class="head small-head">
+                  <h2>Gym list</h2>
+                </div>
+                <p class="chart-note">Gyms with members, managers or clubs that aren’t in our gym list, or whose entry is gone from its latest monthly load. Link each one to its entry, or merge it into the gym that already has that entry. Up to 200, the most members first.</p>
+                <p class="muted small" id="gl-note"></p>
+              </div>
+              <div class="scroll" id="gl-list"></div>
             </div>
             <div class="card flush">
               <div class="pad stack tight">
@@ -222,7 +236,7 @@
           </div>
           <aside class="map-side" id="gyms-map-side" hidden>
             <div class="map" id="gyms-map" aria-label="Map of the gyms on this page"></div>
-            <p class="muted small">Gym names, addresses and the map come from Apple Maps, looked up by each gym’s place ID. Nothing from them is saved.</p>
+            <p class="muted small">The map comes from Apple Maps. Names and addresses come from our gym list or a gym’s managers; for other gyms, from Apple Maps, looked up by place ID. Nothing from Apple Maps is saved.</p>
           </aside>
         </div>
       </section>
@@ -233,6 +247,7 @@
           <h1>Coaches</h1>
           <button class="ghost" type="button" data-refresh="coaches">Refresh</button>
         </div>
+        <p class="muted small credit" data-credit hidden>Gym data from Overture Maps</p>
         <div class="card">
           <div class="head small-head">
             <h2>Badge applications</h2>
@@ -486,7 +501,7 @@
         <div class="pair-side"><h2 class="label">Goes away</h2><div id="merge-from"></div></div>
         <div class="pair-side"><h2 class="label">Keeps</h2><div id="merge-into"></div></div>
       </div>
-      <p class="small">Its members, clubs, events, coaches, managers and claims move to the gym that stays, which keeps its own page text and takes the duplicate’s where it has none. Someone at both gyms is kept once, and it’s their main gym if either was. Anyone picking the duplicate’s place ID later gets the gym that stays. <strong>This can’t be undone.</strong></p>
+      <p class="small">Its members, clubs, events, coaches, managers and claims move to the gym that stays, which keeps its own page text and takes the duplicate’s where it has none. Someone at both gyms is kept once, and it’s their main gym if either was. Anyone picking the duplicate’s place ID later gets the gym that stays. If the gym that stays has no Apple place ID, or no entry in our gym list, it takes the duplicate’s. <strong>This can’t be undone.</strong></p>
       <label class="field">Note (optional; only moderators see it)
         <textarea id="merge-note" maxlength="500" rows="2"></textarea>
       </label>
@@ -497,6 +512,25 @@
       </div>
     </div>
     <div class="map small-map" id="merge-map" aria-label="Map of these gyms" hidden></div>
+  </dialog>
+
+  <!-- Linking a gym to its entry in our gym list: search near the gym's city, then Link… (a note,
+       in the act sheet) or Merge… when another gym already uses the entry. -->
+  <dialog id="link" class="sheet wide-sheet">
+    <div class="sheet-head">
+      <h2>Link to our gym list</h2>
+      <button class="plain" type="button" data-close>Cancel</button>
+    </div>
+    <div class="stack tight">
+      <p>The gym:</p>
+      <div id="link-gym" class="chosen"></div>
+      <label class="field">Find its entry
+        <input id="link-search" type="search" maxlength="60" placeholder="Gym name" spellcheck="false" autocomplete="off">
+      </label>
+      <p class="muted small" id="link-note"></p>
+      <div id="link-results" class="picks"></div>
+      <p class="muted small">Gym data from Overture Maps</p>
+    </div>
   </dialog>
 
   <div id="toast" class="toast" role="status" hidden></div>
