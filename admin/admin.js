@@ -9,9 +9,10 @@ const API = "https://cbicbhwrllnuhwlzewby.supabase.co";
 const KEY = "sb_publishable_9LLwJLgtcdIBtIZDHXa-VQ_OivgzZRf";
 // A MapKit JS token, made on Apple's developer site (Certificates, Identifiers & Profiles › Services
 // › Maps › Tokens: type MapKit JS, restricted to the domain gloaton.com). It goes in the page, like
-// KEY, so only ever paste a domain-restricted token here, never a private key. Gyms are stored by
-// Apple place ID only, so with a token the Gyms tab looks their names up and shows them on an Apple
-// map; while it's empty, gyms show by place ID with a link to Apple Maps.
+// KEY, so only ever paste a domain-restricted token here, never a private key. Gyms in our own gym
+// list, or named by their managers, show our name anywhere. The rest are stored by Apple place ID
+// only, so with a token the Gyms tab looks their names up and shows every gym on an Apple map;
+// while it's empty, those show by place ID with a link to Apple Maps. See "Gym names" below.
 const MAPKIT_TOKEN = "";
 const SESSION_KEY = "hs-admin-session";
 const EMAIL_KEY = "hs-admin-email";
@@ -219,6 +220,10 @@ const MESSAGES = {
   badge_not_found: "They don’t have a badge now. Refresh to see.",
   near_me_not_live: "Near Me needs a database update that isn’t live yet (discovery). Until it is, there’s nothing to show or turn on here; the other tabs work as before.",
   place_not_found: "That metro isn’t one of our places any more. Refresh to see.",
+  gym_list_not_live: "The gym list needs a database update that isn’t live yet (gym list). Until it is, there’s nothing to link here; the rest of the tab works as before.",
+  already_linked: "Another gym already uses that entry in our gym list. Merge the two gyms instead.",
+  bad_gym: "That gym or gym list entry doesn’t exist any more. Refresh to see.",
+  bad_search: "A gym list search can be up to 60 characters.",
   not_a_metro: "Only a metro’s map can be turned on, not a state’s or a country’s.",
   [SIGNED_OUT]: "You’ve been signed out. Sign in again.",
 };
@@ -1078,14 +1083,44 @@ function outLink(url, label) {
 }
 const pill = (text, bad) => h("span", { class: bad ? "pill bad" : "pill", text });
 
-// ── Gym names, from Apple Maps ───────────────────────────────────────────────────────────
-// Gyms are stored by Apple place ID only: Apple's terms don't let us keep Map Data (names,
-// addresses, coordinates). With MAPKIT_TOKEN set, the names are looked up here with MapKit JS, held
-// in memory for this visit only, and shown only with an Apple map of the same gyms, as the terms
-// ask ("if You surface an address result …, You must display the corresponding map"): the Gyms tab,
-// the gym sheet and the merge sheet each have one. Without a token, or if Apple Maps can't be
-// reached, gyms show by place ID and our city for them, with a link that opens them in Apple Maps.
-// Coaches' gyms show that way too, so the Coaches tab needs no map.
+// ── Gym names: our gym list first, then Apple Maps ───────────────────────────────────────
+// A gym has its own id and up to two links: an Apple place ID ("" when it isn't on Apple Maps, as
+// for a gym made on Android) and an entry in our gym list (Overture Maps' open place data, loaded
+// monthly). A gym in the list, or one its managers have named, has a name, address and point of
+// our own, which admin_gym_names gives by gym id; those may show anywhere, with the credit "Gym
+// data from Overture Maps" once in each view that shows them (data-credit).
+// For the rest, Apple's terms don't let us keep Map Data (names, addresses, coordinates). With
+// MAPKIT_TOKEN set, their names are looked up here with MapKit JS, held in memory for this visit
+// only, and shown only with an Apple map of the same gyms, as the terms ask ("if You surface an
+// address result …, You must display the corresponding map"): the Gyms tab, the gym sheet and the
+// merge sheet each have one. A gym on Apple Maps keeps Apple's marker there; a gym with only our
+// point gets a marker at it. Without a token, or if Apple Maps can't be reached, those gyms show by
+// place ID and our city for them, with a link that opens them in Apple Maps. The Coaches tab has
+// no map, so it shows only our names. Everything here is keyed by the gym's own id, never by a
+// place ID, since "" isn't one.
+
+const ours = {
+  status: "unknown", // then "live", or "not_live" until the gym list's database update is out
+  gyms: new Map(),   // gym id → its admin_gym_names row
+};
+
+// Our names for these gyms (anything with an id), in one call per load. A missing function or a
+// failed call never stops a list: its gyms fall back to Apple Maps or the place ID.
+async function loadOurNames(gyms) {
+  if (ours.status === "not_live") return;
+  const ids = [...new Set(gyms.filter(Boolean).map((g) => g.id))].slice(0, 500);
+  if (!ids.length) return;
+  try {
+    for (const r of (await rpc("admin_gym_names", { gyms: ids })) || []) ours.gyms.set(r.id, r);
+    ours.status = "live";
+  } catch (e) {
+    if (e.message === SIGNED_OUT) throw e;
+    if (e?.code === "PGRST202") ours.status = "not_live";
+    else toast(`Couldn’t get our gym names: ${explain(e)}`, true);
+  }
+  renderNamesNote();
+  fillNames();
+}
 
 const MAPKIT_URL = "https://cdn.apple-mapkit.com/mk/6/mapkit.core.js";
 const LOOKUPS_AT_ONCE = 6;
@@ -1099,11 +1134,14 @@ const apple = {
   waiting: new Map(), // place ID → its lookup
   queue: [],
   running: 0,
-  maps: new Map(),    // element id → { map, markers: Map(place ID → annotation), seq }
+  maps: new Map(),    // element id → { map, markers: Map(gym id → annotation), seq }
 };
 
 const appleMapsURL = (placeId) => `https://maps.apple.com/place?place-id=${encodeURIComponent(placeId)}`;
-const appleLink = (placeId) => h("a", { href: appleMapsURL(placeId), target: "_blank", rel: "noopener noreferrer", class: "nowrap", text: "Apple Maps ↗" });
+// "Apple Maps ↗" for a gym on Apple Maps; words, never a link, for one that isn't.
+const appleLink = (g) => (g.apple_place_id
+  ? h("a", { href: appleMapsURL(g.apple_place_id), target: "_blank", rel: "noopener noreferrer", class: "nowrap", text: "Apple Maps ↗" })
+  : h("span", { class: "nowrap", text: "Not on Apple Maps" }));
 
 function loadMapKit() {
   apple.load ??= new Promise((resolve, reject) => {
@@ -1144,14 +1182,19 @@ function mapKitFailed(why) {
 }
 
 function renderNamesNote() {
-  const note = $("names-note");
+  const lines = [];
+  if (ours.status === "not_live") {
+    lines.push("Our own gym names need a database update that isn’t live yet (gym list), so gyms show as they did before it.");
+  }
   const why = apple.status === "off"
-    ? "Gyms show by Apple place ID until the dashboard has a MapKit JS token (MAPKIT_TOKEN in admin.js)."
+    ? "Gyms we have no name for show by Apple place ID until the dashboard has a MapKit JS token (MAPKIT_TOKEN in admin.js)."
     : apple.status === "failed"
-      ? `Couldn’t get gym names from Apple Maps${apple.failure ? ` (${apple.failure})` : ""}, so gyms show by place ID.`
+      ? `Couldn’t get gym names from Apple Maps${apple.failure ? ` (${apple.failure})` : ""}, so gyms we have no name for show by place ID.`
       : "";
-  note.hidden = !why;
-  note.textContent = why ? `${why} Use “Apple Maps ↗” beside a gym to see which one it is.` : "";
+  if (why) lines.push(`${why} Use “Apple Maps ↗” beside a gym to see which one it is.`);
+  const note = $("names-note");
+  note.hidden = !lines.length;
+  note.textContent = lines.join(" ");
 }
 
 // Looks a place up, at most LOOKUPS_AT_ONCE at a time. Resolves to the place or null.
@@ -1179,45 +1222,77 @@ function pumpLookups() {
   }
 }
 
-// A gym's name, or its place ID until (or unless) Apple Maps gives one. fillNames() updates them.
-function gymName(placeId) {
+// What the page shows for a gym ({ id, apple_place_id }): { name, address, from } with `from` one
+// of "list", "managers" or "apple". Undefined while nothing is known; null when Apple Maps doesn't
+// know its place ID any more and we have no name. withApple false: our names only.
+function shownPlace(g, withApple = true) {
+  const our = ours.gyms.get(g.id);
+  if (our?.name) {
+    // admin_gym_names gives the managers' name or the list's in one column. A gym that isn't in the
+    // list but is on Apple Maps has a name only from its managers (unlinking clears the list's).
+    // named_by_managers, if the database adds it, tells them apart for a gym in the list too.
+    const managers = our.named_by_managers ?? (!our.listed && our.on_apple_maps);
+    return { name: our.name, address: our.address || "", from: managers ? "managers" : "list" };
+  }
+  if (!withApple || !g.apple_place_id || apple.status !== "ready") return undefined;
+  const place = apple.places.get(g.apple_place_id);
+  return place && { name: place.name, address: place.address, from: "apple" };
+}
+const gymRef = (el, key) => ({ id: el.dataset[key], apple_place_id: el.dataset.appleId || "" });
+
+// A gym's name: ours, else Apple's, else its place ID, or "Not on Apple Maps" for a gym without
+// one. fillNames() updates them.
+function gymName(g) {
   const el = h(MAPKIT_TOKEN ? "button" : "span", {
-    class: "gym-name", type: MAPKIT_TOKEN ? "button" : null, "data-place-id": placeId,
-    onclick: MAPKIT_TOKEN ? (ev) => focusPlace(placeId, ev.target.closest("dialog")) : null,
+    class: "gym-name", type: MAPKIT_TOKEN ? "button" : null, "data-gym": g.id, "data-apple-id": g.apple_place_id || "",
+    onclick: MAPKIT_TOKEN ? (ev) => focusGym(g.id, ev.target.closest("dialog")) : null,
   });
   paintName(el);
   return el;
 }
-// The address line under a name, empty until Apple Maps gives one.
-const gymAddress = (placeId) => paintAddress(h("span", { class: "gym-address", "data-address-of": placeId }));
+// The address line under a name, empty until there's one.
+const gymAddress = (g) => paintAddress(h("span", { class: "gym-address", "data-address-of": g.id, "data-apple-id": g.apple_place_id || "" }));
+// Where a gym's name comes from, in words, for the gym sheet.
+const gymSource = (g) => paintSource(h("span", { "data-source-of": g.id, "data-apple-id": g.apple_place_id || "" }));
 
 function paintName(el) {
-  const id = el.dataset.placeId;
-  const place = apple.status === "ready" ? apple.places.get(id) : undefined;
-  el.textContent = place?.name || id;
-  el.classList.toggle("id", !place);
-  el.title = place === null ? "Apple Maps doesn’t know this place ID any more" : place ? "Show on the map" : "";
+  const g = gymRef(el, "gym");
+  const place = shownPlace(g);
+  el.textContent = place?.name || g.apple_place_id || "Not on Apple Maps";
+  el.classList.toggle("id", !place && !!g.apple_place_id);
+  el.classList.toggle("muted", !place && !g.apple_place_id);
+  el.title = place === null ? "Apple Maps doesn’t know this place ID any more" : place && MAPKIT_TOKEN ? "Show on the map" : "";
   return el;
 }
 function paintAddress(el) {
-  const place = apple.status === "ready" ? apple.places.get(el.dataset.addressOf) : undefined;
+  const place = shownPlace(gymRef(el, "addressOf"));
   el.textContent = place?.address ? `${place.address} · ` : place === null ? "Not in Apple Maps now · " : "";
   return el;
 }
+const SOURCES = { list: "From our gym list", managers: "Named by its managers", apple: "From Apple Maps" };
+function paintSource(el) {
+  const place = shownPlace(gymRef(el, "sourceOf"));
+  el.textContent = place ? SOURCES[place.from] : "—";
+  return el;
+}
 function fillNames() {
-  for (const el of document.querySelectorAll("[data-place-id]")) paintName(el);
+  for (const el of document.querySelectorAll("[data-gym]")) paintName(el);
   for (const el of document.querySelectorAll("[data-address-of]")) paintAddress(el);
+  for (const el of document.querySelectorAll("[data-source-of]")) paintSource(el);
+  // The credit shows once our names do.
+  const credited = [...ours.gyms.values()].some((r) => r.name);
+  for (const el of document.querySelectorAll("[data-credit]")) el.hidden = !credited;
 }
 
-// A gym as the lists show it: name (or place ID), then address, our city for it, and Apple Maps.
-const gymBlock = (placeId, placeText) => [
-  gymName(placeId),
-  h("span", { class: "sub" }, gymAddress(placeId), placeText || "", placeText ? " · " : "", appleLink(placeId)),
+// A gym as the lists show it: name, then address, our city for it, and Apple Maps.
+const gymBlock = (g, placeText) => [
+  gymName(g),
+  h("span", { class: "sub" }, gymAddress(g), placeText || "", placeText ? " · " : "", appleLink(g)),
 ];
 
-// Shows the gyms on the map in element `id` (made the first time), with their names filled in on
+// Shows these gyms on the map in element `id` (made the first time), with their names filled in on
 // the page. Does nothing without MapKit; hides that map if Apple Maps fails.
-async function showOnMap(id, placeIds) {
+async function showOnMap(id, gyms) {
   if (apple.status === "off" || apple.status === "failed") return;
   const box = $(id);
   const entry = apple.maps.get(id) ?? { map: null, markers: new Map(), seq: 0 };
@@ -1225,8 +1300,8 @@ async function showOnMap(id, placeIds) {
   const seq = ++entry.seq;
   const kit = await loadMapKit().catch(() => null);
   if (!kit || apple.status !== "ready") return;
-  const ids = [...new Set(placeIds)];
-  const found = await Promise.all(ids.map(lookUp));
+  const list = [...new Map(gyms.filter(Boolean).map((g) => [g.id, g])).values()];
+  const found = await Promise.all(list.map((g) => (g.apple_place_id ? lookUp(g.apple_place_id) : null)));
   if (seq !== entry.seq || apple.status !== "ready") return;
   fillNames();
   const side = id === "gyms-map" ? $("gyms-map-side") : box;
@@ -1235,21 +1310,25 @@ async function showOnMap(id, placeIds) {
   entry.map.removeAnnotations(entry.map.annotations);
   entry.markers = new Map();
   const markers = [];
-  ids.forEach((placeId, i) => {
-    const place = found[i];
-    if (!place?.coordinate) return;
-    const marker = new kit.MarkerAnnotation(place.coordinate, { title: place.name, subtitle: place.address, data: { placeId } });
-    entry.markers.set(placeId, marker);
+  list.forEach((g, i) => {
+    // Apple's own point for a gym on Apple Maps; ours for a gym that isn't (or that Apple dropped).
+    const our = ours.gyms.get(g.id);
+    const coordinate = found[i]?.coordinate
+      ?? (our?.latitude != null && our?.longitude != null ? new kit.Coordinate(our.latitude, our.longitude) : null);
+    if (!coordinate) return;
+    const shown = shownPlace(g);
+    const marker = new kit.MarkerAnnotation(coordinate, { title: shown?.name || "", subtitle: shown?.address || "", data: { gymId: g.id } });
+    entry.markers.set(g.id, marker);
     markers.push(marker);
   });
   if (markers.length) entry.map.showItems(markers, { animate: false, padding: new kit.Padding(56, 56, 56, 56) });
 }
 
 // Selects a gym's marker on the map beside the name that was clicked.
-function focusPlace(placeId, dialog) {
+function focusGym(gymId, dialog) {
   const id = dialog?.id === "gym" ? "gym-map" : dialog?.id === "merge" ? "merge-map" : "gyms-map";
   const entry = apple.maps.get(id);
-  const marker = entry?.markers.get(placeId);
+  const marker = entry?.markers.get(gymId);
   if (!marker) return;
   entry.map.selectedAnnotation = marker;
   entry.map.setCenterAnimated(marker.coordinate);
@@ -1258,7 +1337,10 @@ function focusPlace(placeId, dialog) {
 
 // ── Gyms ─────────────────────────────────────────────────────────────────────────────────
 
-const gymsView = { claims: "pending", filter: "all", ready: false, claimSeq: 0, gymSeq: 0, claimRows: [], gymRows: [] };
+const gymsView = {
+  claims: "pending", filter: "all", ready: false, claimSeq: 0, gymSeq: 0, issueSeq: 0,
+  claimRows: [], gymRows: [], issueRows: [],
+};
 const CLAIMS_EMPTY = { pending: "No claims waiting.", approved: "No approved claims in the last 90 days.", declined: "No declined claims in the last 90 days." };
 
 LOADERS.gyms = async () => {
@@ -1270,12 +1352,20 @@ LOADERS.gyms = async () => {
     renderNamesNote();
   }
   await ensurePlaces().catch(() => {}); // only for "Chicago, Illinois" labels
-  await Promise.all([loadClaims(), loadGyms()]);
+  await reloadGyms();
 };
+// Everything on the Gyms tab, after a change to a gym.
+const reloadGyms = () => Promise.all([loadClaims(), loadIssues(), loadGyms()]);
 
 function refreshGymsMap() {
-  const ids = [...gymsView.claimRows.map((c) => c.gym.apple_place_id), ...gymsView.gymRows.map((g) => g.apple_place_id)];
-  run(() => showOnMap("gyms-map", ids));
+  const gyms = [...gymsView.claimRows.map((c) => c.gym), ...gymsView.issueRows, ...gymsView.gymRows];
+  run(() => showOnMap("gyms-map", gyms));
+}
+
+// The dashboard's row for one gym (admin_gyms finds a gym by its id), or null.
+async function gymRow(id) {
+  const rows = await rpc("admin_gyms", { q: id, filter: "all", page_size: 5 });
+  return rows.find((r) => r.id === id) || null;
 }
 
 async function loadClaims() {
@@ -1286,6 +1376,7 @@ async function loadClaims() {
   gymsView.claimRows = rows;
   if (status === "pending") setNavCount("gyms", rows.length, "claims");
   $("gc-list").replaceChildren(...(rows.length ? rows.map(claimCard) : [h("p", { class: "empty", text: CLAIMS_EMPTY[status] })]));
+  await loadOurNames(rows.map((c) => c.gym));
   refreshGymsMap();
 }
 
@@ -1295,7 +1386,7 @@ function claimCard(c) {
   const name = personName(who);
   return h("article", { class: who.under_18 && pending ? "item alert" : "item" },
     h("div", { class: "item-head" },
-      h("div", { class: "grow" }, gymBlock(c.gym.apple_place_id, c.gym.place)),
+      h("div", { class: "grow" }, gymBlock(c.gym, c.gym.place)),
       h("div", { class: "pills" },
         pending ? null : pill(capital(c.status), c.status === "declined"),
         c.gym.hidden_at ? pill("Gym hidden", true) : null)),
@@ -1334,7 +1425,7 @@ async function decideClaim(c, approve) {
   const ok = await actDialog({
     title: approve ? `Make ${who} a manager?` : `Decline ${who}’s claim?`,
     body: [
-      h("p", {}, approve ? "Of " : "To run ", gymName(c.gym.apple_place_id), ` (${c.gym.place || "no city"}), as “${c.role}”.`,
+      h("p", {}, approve ? "Of " : "To run ", gymName(c.gym), ` (${c.gym.place || "no city"}), as “${c.role}”.`,
         approve ? " They can then edit its page: the description, website, Instagram and official club." : ""),
       note.el,
       willRead("They’ll get a notification:", approve
@@ -1347,7 +1438,34 @@ async function decideClaim(c, approve) {
   if (!ok) return;
   await rpc("admin_decide_gym_claim", { claim: c.id, approve, note: note.value() });
   toast(approve ? `${who} is a manager now` : `Declined ${who}’s claim`);
-  await Promise.all([loadClaims(), loadGyms()]);
+  await reloadGyms();
+}
+
+// The gym list: gyms in use that aren't in our list, or whose entry is gone from its latest
+// monthly load (admin_gym_list_issues, up to 200). Each can be linked to its entry, or merged into
+// the gym that already has it.
+const ISSUES = { not_linked: "Not in our gym list", gone: "Gone from the latest gym list" };
+
+async function loadIssues() {
+  const seq = ++gymsView.issueSeq;
+  const rows = await loadList("gl-list", "gl-note", () => seq === gymsView.issueSeq, () => rpc("admin_gym_list_issues").catch((e) => {
+    // PostgREST can't find the function: this part is out before its database update.
+    throw e?.code === "PGRST202" ? new ApiError("gym_list_not_live", e.status, e.code) : e;
+  }));
+  if (rows === undefined || seq !== gymsView.issueSeq) return;
+  gymsView.issueRows = rows;
+  $("gl-note").textContent = !rows.length ? "" : `${plural(rows.length, "gym", "gyms")}${rows.length === 200 ? " (the first 200)" : ""}, the most members first.`;
+  $("gl-list").replaceChildren(table([
+    { label: "Gym", class: "gym-cell", cell: (g) => gymBlock(g, placeLabel(g.place_id, null)) },
+    { label: "Issue", cell: (g) => (g.issue === "gone" ? h("span", { class: "error", text: ISSUES.gone }) : ISSUES[g.issue] || g.issue) },
+    { label: "Members", num: true, cell: (g) => n(g.members) },
+    { label: "", class: "nowrap", cell: (g) => h("button", { class: "ghost small", type: "button", text: "Link…", onclick: () => run(() => startLink(g)) }) },
+  ], rows, {
+    empty: "Nothing to link: every gym in use is in our gym list.",
+    onRow: (g) => run(() => openGymById(g.id)),
+  }));
+  await loadOurNames(rows);
+  refreshGymsMap();
 }
 
 async function loadGyms() {
@@ -1360,7 +1478,7 @@ async function loadGyms() {
   const [one, many] = { all: ["gym", "gyms"], managed: ["managed gym", "managed gyms"], hidden: ["hidden gym", "hidden gyms"] }[gymsView.filter];
   $("g-note").textContent = !rows.length ? "" : `${plural(rows.length, one, many)}${rows.length === 100 ? " (the first 100)" : ""}${q ? " found" : ""}, the most members first.`;
   $("g-list").replaceChildren(table([
-    { label: "Gym", class: "gym-cell", cell: (g) => gymBlock(g.apple_place_id, placeLabel(g.place_id, g.place)) },
+    { label: "Gym", class: "gym-cell", cell: (g) => gymBlock(g, placeLabel(g.place_id, g.place)) },
     { label: "Members", num: true, cell: (g) => n(g.members) },
     { label: "Managers", cell: (g) => (g.managers.length
         ? h("div", { class: "chips" }, g.managers.map((m) => managerChip(g, m)))
@@ -1376,8 +1494,9 @@ async function loadGyms() {
       ] },
   ], rows, {
     empty: q ? "No gym matches." : gymsView.filter === "all" ? "No gyms yet." : `No ${many}.`,
-    onRow: (g) => openGym(g),
+    onRow: (g) => run(() => openGym(g)),
   }));
+  await loadOurNames(rows);
   refreshGymsMap();
 }
 
@@ -1397,7 +1516,7 @@ async function removeManager(g, m) {
   const ok = await actDialog({
     title: `Remove ${who} as a manager?`,
     body: [
-      h("p", {}, "Of ", gymName(g.apple_place_id), ` (${placeLabel(g.place_id, g.place)}). They can’t edit its page any more. `,
+      h("p", {}, "Of ", gymName(g), ` (${placeLabel(g.place_id, g.place)}). They can’t edit its page any more. `,
         "They aren’t sent a notification, and they could ask again with a new claim."),
       note.el,
     ],
@@ -1411,13 +1530,25 @@ async function removeManager(g, m) {
   await loadGyms();
 }
 
-function openGym(g) {
+async function openGymById(id) {
+  const g = await gymRow(id);
+  if (!g) throw new ApiError("bad_gym");
+  await openGym(g);
+}
+
+async function openGym(g) {
+  await loadOurNames([g]);
+  const our = ours.gyms.get(g.id); // undefined until the gym list's database update is live
   const copy = (value) => h("button", { class: "plain", type: "button", text: "Copy",
     onclick: () => navigator.clipboard.writeText(value).then(() => toast("Copied")) });
-  $("gym-title").replaceChildren(gymName(g.apple_place_id));
+  $("gym-title").replaceChildren(gymName(g));
   $("gym-facts").replaceChildren(
-    ...fact("Where", gymAddress(g.apple_place_id), placeLabel(g.place_id, g.place), " · ", appleLink(g.apple_place_id)),
-    ...fact("Apple place ID", h("code", { text: g.apple_place_id }), " ", copy(g.apple_place_id)),
+    ...fact("Where", gymAddress(g), placeLabel(g.place_id, g.place), " · ", appleLink(g)),
+    ...fact("Name", gymSource(g)),
+    ...(our ? fact("Our gym list", our.list_gone
+      ? h("span", { class: "error", text: "Linked, but gone from the latest gym list" })
+      : our.listed ? "Linked" : "Not linked") : []),
+    ...fact("Apple place ID", g.apple_place_id ? [h("code", { text: g.apple_place_id }), " ", copy(g.apple_place_id)] : "Not on Apple Maps"),
     ...fact("Gym id", h("code", { text: g.id }), " ", copy(g.id)),
     ...fact("Members", `${n(g.members)} (not counting hidden or suspended profiles)`),
     ...fact("Managers", g.managers.length ? h("div", { class: "chips" }, g.managers.map((m) => managerChip(g, m))) : "None"),
@@ -1432,16 +1563,130 @@ function openGym(g) {
     ...(g.hidden_at ? fact("Hidden", h("span", { class: "error", text: `Since ${dayYear.format(new Date(g.hidden_at))}` })) : []),
     ...(g.unused_since ? fact("Unused", `Since ${dayYear.format(new Date(g.unused_since))}: nothing names it, so it’s deleted after 30 days`) : []),
   );
-  $("gym-actions").replaceChildren(
-    h("button", { class: "ghost", type: "button", text: "Merge into another gym…", onclick: () => { $("gym").close(); run(() => startMerge(g)); } }));
-  $("gym").showModal();
-  run(() => showOnMap("gym-map", [g.apple_place_id]));
+  $("gym-actions").replaceChildren(...[
+    h("button", { class: "ghost", type: "button", text: "Merge into another gym…", onclick: () => { $("gym").close(); run(() => startMerge(g)); } }),
+    our && (!our.listed || our.list_gone)
+      ? h("button", { class: "ghost", type: "button", text: our.listed ? "Link to another entry…" : "Link to our gym list…",
+                      onclick: () => { $("gym").close(); run(() => startLink(g)); } })
+      : null,
+    our?.listed ? h("button", { class: "danger", type: "button", text: "Unlink from our gym list…", onclick: () => run(() => unlinkGym(g)) }) : null,
+  ].filter(Boolean));
+  if (!$("gym").open) $("gym").showModal();
+  run(() => showOnMap("gym-map", [g]));
+}
+
+// Linking a gym to its entry in our gym list: search the list near the gym's city, pick the entry,
+// then Link with an optional note. An entry another gym already uses can't be linked twice
+// (already_linked): the two are one gym, so the sheet offers to merge them instead.
+const linking = { gym: null, seq: 0, ready: false };
+
+function startLink(g) {
+  if (!linking.ready) {
+    linking.ready = true;
+    $("link-search").addEventListener("input", debounce(() => run(findListEntries), 250));
+  }
+  linking.gym = g;
+  $("link-gym").replaceChildren(h("div", {}, gymBlock(g, placeLabel(g.place_id, g.place))));
+  $("link-search").value = "";
+  $("link-note").textContent = "";
+  $("link-results").replaceChildren();
+  if (!$("link").open) $("link").showModal();
+  $("link-search").focus();
+  // With no words, the entries nearest the city's centre, the ones people use first.
+  return findListEntries();
+}
+
+async function findListEntries() {
+  const g = linking.gym;
+  const seq = ++linking.seq;
+  const q = $("link-search").value.trim();
+  const rows = await rpc("search_gyms", { query: q, near: g.place_id, max_results: 25 });
+  if (seq !== linking.seq) return;
+  const near = placeLabel(g.place_id, g.place);
+  $("link-note").textContent = rows.length
+    ? `In our gym list near ${near}: the ones people train at first, then the nearest to the centre.`
+    : q ? `Nothing in our gym list near ${near} matches.` : `Our gym list has nothing near ${near}.`;
+  $("link-results").replaceChildren(...rows.map((r) => {
+    const current = r.gym_id === g.id;
+    const taken = !!r.gym_id && !current;
+    return h("div", { class: "pick" },
+      h("span", { class: "grow" },
+        h("span", { class: "gym-name", text: r.name }),
+        h("span", { class: "sub", text: [r.address, r.members ? plural(r.members, "member", "members") : null].filter(Boolean).join(" · ") || "No address" }),
+        current ? h("span", { class: "sub", text: "This gym’s entry now" })
+          : taken ? h("span", { class: "sub", text: "Another gym already uses this entry" }) : null),
+      current ? null : taken
+        ? h("button", { class: "ghost small", type: "button", text: "Merge…", title: "Merge this gym and the one that uses the entry",
+                        onclick: () => run(() => mergeFromLink(g, r.gym_id)) })
+        : h("button", { class: "primary small", type: "button", text: "Link…", onclick: () => run(() => linkGym(g, r)) }));
+  }));
+}
+
+async function linkGym(g, entry) {
+  const our = ours.gyms.get(g.id);
+  const note = noteField("Note", "Optional; only moderators see it");
+  const ok = await actDialog({
+    title: "Link this gym to our gym list?",
+    body: [
+      h("dl", { class: "facts" },
+        ...fact("Gym", gymName(g), h("span", { class: "sub", text: placeLabel(g.place_id, g.place) })),
+        ...fact("Entry", h("strong", { text: entry.name }), entry.address ? h("span", { class: "sub", text: entry.address }) : null)),
+      h("p", { text: "It takes the entry’s name, address and point, and each monthly load of the list keeps them up to date. "
+        + `A name its managers chose still shows first.${our?.listed ? " It stops using the entry it has now." : ""} `
+        + "Its Apple place ID, members, clubs and page don’t change." }),
+      note.el,
+    ],
+    okLabel: "Link",
+  });
+  if (!ok) return;
+  try {
+    await rpc("admin_link_gym", { gym: g.id, list_entry: entry.list_id, note: note.value() });
+  } catch (e) {
+    // Another gym took the entry since the search: show it again, with Merge… this time.
+    if (e.message === "already_linked") run(findListEntries);
+    throw e;
+  }
+  $("link").close();
+  toast(`Linked to ${entry.name}`);
+  await reloadGyms();
+}
+
+// The gym being linked and the gym that already has the entry are the same place: merge them,
+// starting with the one being linked as the duplicate ("Swap them" turns that round).
+async function mergeFromLink(g, otherId) {
+  const [from, into] = await Promise.all([gymRow(g.id), gymRow(otherId)]);
+  if (!from || !into) throw new ApiError("bad_gym");
+  $("link").close();
+  await loadOurNames([from, into]);
+  startMerge(from, into);
+}
+
+async function unlinkGym(g) {
+  const note = noteField("Note", "Optional; only moderators see it");
+  const ok = await actDialog({
+    title: "Unlink this gym from our gym list?",
+    body: [
+      h("p", {}, gymName(g), ` (${placeLabel(g.place_id, g.place)}).`),
+      h("p", { text: g.apple_place_id
+        ? "It’s on Apple Maps, so it keeps its Apple place ID but loses the name, address and point from our gym list. A name its managers chose stays."
+        : "It isn’t on Apple Maps, so it keeps the name, address and point it has now, but the monthly load of the list stops updating them." }),
+      note.el,
+    ],
+    okLabel: "Unlink",
+    danger: true,
+  });
+  if (!ok) return;
+  await rpc("admin_unlink_gym", { gym: g.id, note: note.value() });
+  if ($("gym").open) $("gym").close();
+  toast("Unlinked");
+  await reloadGyms();
 }
 
 // Merging: pick the gym to keep, look at both, then merge. The duplicate goes away.
 const merging = { from: null, into: null, seq: 0, ready: false };
 
-function startMerge(g) {
+// With `into`, straight to the review of those two.
+function startMerge(g, into) {
   if (!merging.ready) {
     merging.ready = true;
     $("merge-search").addEventListener("input", debounce(() => run(() => findMergeTargets($("merge-search").value.trim())), 250));
@@ -1458,13 +1703,14 @@ function startMerge(g) {
   $("merge-pick").hidden = false;
   $("merge-review").hidden = true;
   if (!$("merge").open) $("merge").showModal();
+  if (into) return reviewMerge(g, into);
   $("merge-search").focus();
   // Duplicates are usually in the same city, so start with those.
   return findMergeTargets(g.place_id, true);
 }
 
 const gymPick = (g) => [
-  ...gymBlock(g.apple_place_id, placeLabel(g.place_id, g.place)),
+  ...gymBlock(g, placeLabel(g.place_id, g.place)),
   h("span", { class: "sub", text: `${plural(g.members, "member", "members")} · ${plural(g.managers.length, "manager", "managers")} · ${plural(g.clubs, "club", "clubs")} · ${plural(g.coaches, "coach", "coaches")}${g.hidden_at ? " · hidden" : ""}` }),
 ];
 
@@ -1479,17 +1725,20 @@ async function findMergeTargets(q, sameCity) {
       ? options.map((r) => h("div", { class: "pick" }, h("span", { class: "grow" }, gymPick(r)),
           h("button", { class: "ghost small", type: "button", text: "Keep this one", onclick: () => reviewMerge(merging.from, r) })))
       : [h("p", { class: "muted small", text: q ? (sameCity ? "No other gyms in the same city. Search for one." : "No other gym matches.") : "" })]));
-  await showOnMap("merge-map", [merging.from, ...options].map((r) => r.apple_place_id));
+  await loadOurNames([merging.from, ...options]);
+  if (seq !== merging.seq) return;
+  await showOnMap("merge-map", [merging.from, ...options]);
 }
 
 function reviewMerge(from, into) {
+  merging.seq += 1; // a search still loading doesn't redraw the map under the review
   merging.from = from;
   merging.into = into;
   $("merge-from").replaceChildren(...gymPick(from));
   $("merge-into").replaceChildren(...gymPick(into));
   $("merge-pick").hidden = true;
   $("merge-review").hidden = false;
-  run(() => showOnMap("merge-map", [from.apple_place_id, into.apple_place_id]));
+  run(() => showOnMap("merge-map", [from, into]));
 }
 
 async function mergeNow() {
@@ -1502,7 +1751,7 @@ async function mergeNow() {
   }
   $("merge").close();
   toast("Merged");
-  await Promise.all([loadGyms(), loadClaims()]);
+  await reloadGyms();
 }
 
 // ── Coaches ──────────────────────────────────────────────────────────────────────────────
@@ -1654,6 +1903,8 @@ async function loadCoaches() {
   const rows = await loadList("co-list", "co-note", () => seq === coachesView.coachSeq,
     () => rpc("admin_coaches", { q, filter: coachesView.filter, page_size: 100 }));
   if (rows === undefined || seq !== coachesView.coachSeq) return;
+  await loadOurNames(rows.map((c) => c.gym));
+  if (seq !== coachesView.coachSeq) return;
   const [one, many, order] = {
     verified: ["verified coach", "verified coaches", "the badge ending soonest first"],
     all: ["coach section", "coach sections", "the newest first"],
@@ -1666,7 +1917,12 @@ async function loadCoaches() {
         h("span", { class: "sub", text: [c.modes.map((m) => MODES[m] || m).join(", "), c.accepting ? null : "Not taking athletes"].filter(Boolean).join(" · ") })] },
     { label: "Badge", cell: badgeCell },
     { label: "Athletes", num: true, cell: (c) => [n(c.athletes), c.requests ? h("span", { class: "sub", text: `${n(c.requests)} asking` }) : null] },
-    { label: "Gym", cell: (c) => (c.gym ? [c.gym.place || "—", h("span", { class: "sub" }, appleLink(c.gym.apple_place_id))] : "—") },
+    { label: "Gym", cell: (c) => {
+        if (!c.gym) return "—";
+        // No Apple map here, so only our names: Apple's would need one.
+        const name = shownPlace(c.gym, false)?.name;
+        return [name || c.gym.place || "—", h("span", { class: "sub" }, name && c.gym.place ? `${c.gym.place} · ` : "", appleLink(c.gym))];
+      } },
     { label: "", class: "nowrap", cell: (c) => [
         c.hidden_at ? pill("Section hidden", true) : null,
         c.suspended_at ? pill("Suspended", true) : null,
