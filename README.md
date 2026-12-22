@@ -1,6 +1,6 @@
 # gloaton.com
 
-The website for Gloaton (formerly HybridSplits), served by GitHub Pages at https://gloaton.com: the landing page, Support, Privacy Policy and Community Terms.
+The website for Gloaton (formerly HybridSplits), served by GitHub Pages at https://gloaton.com: the landing page, Gloaton Manage, Support, Privacy Policy and Community Terms.
 
 - **Shared app links are on go.gloaton.com and go.hybridsplits.gloaton.com** (repo `matt-heiss/hybridsplits-links`). Gloaton 2.4 and later open both; earlier versions open only the old one. That site keeps the link file (`.well-known/apple-app-site-association`) and the page for links opened without the app, and forwards its other pages here.
 - **The home page is for everyone who trains**, at any level: people first (gyms, clubs, coaches), then everyday training, then racing as one option. Claims about data must match the Privacy Policy, so don't write "no trackers": the app counts feature use, and the App Store links are campaign links.
@@ -8,6 +8,7 @@ The website for Gloaton (formerly HybridSplits), served by GitHub Pages at https
 - **Dots are drawn, not typed.** `tools/dots.mjs` prints the dotted headlines, the mark, the wordmark and the dotted edge as SVG, on the app's own grids (`Shared/Wordmark.swift`, `Shared/DotNumber.swift`, `Shared/BrandMark.swift`). Keep the real words beside a dotted headline in a `visually-hidden` span. `js/moon.js` draws the moon; `js/race-demo.js` draws the watch and lights the disc behind it.
 - **Motion:** lights come on once, in order, then stay still. Nothing loops. With Reduce Motion everything is lit from the start, and with Increase Contrast the moon and grain are gone.
 - **Screenshots** are `img/iphone-*.webp` at 420, 640 and 900 px wide and `img/watch-start-*.webp` at 300 and 422, from the app's demo mode. The icon images (`img/icon-256.png`, the favicons, `img/og.png`) come from the brand kit.
+- **`manage.html`** (gloaton.com/manage) explains Gloaton Manage, the website at manage.gloaton.com, to coaches, gyms and clubs. It uses `home.css`, with its own styles in `manage.css`, and follows the reader's light or dark setting. Say only what `web/manage/` in the app repo does, and use the button names of the app people can download. Its pictures (`img/manage-*.webp`) are that site on its sample data: run `node web/manage/dev/serve.mjs` in the app repo and open `/dev/?as=coach`, `?as=gym` or `?as=club`. They're 1160 px wide (and doubled) on a computer and 390 × 720 (doubled) on a phone, in light and dark. Never use a real account.
 - **`js/site.js` and `home.css` are also on go.gloaton.com** (the links repo). Change both together.
 - **Launch day:** change `data-store="soon"` to `"live"` in `index.html` and `404.html` to show Apple's App Store badge and a desktop QR code.
 - **Privacy and Terms** are written from the app repo's `docs/` by `tools/policy-pages.py`. Run it against this folder after changing either doc.

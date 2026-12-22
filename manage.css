@@ -1,0 +1,48 @@
+/* gloaton.com/manage, on top of home.css. home.css is shared with go.gloaton.com, so what only this
+   page needs is here. The header, the hero and the footer are black, as on the home page. Everything
+   between them follows the reader's light or dark setting, and so do the pictures of Manage. */
+@media (prefers-color-scheme: dark) {
+  .light {
+    --ground: #000; --surface: #141414; --high: #1f1f1f; --line: #303030; --line-strong: #7a7a7a;
+    --ink: #fff; --soft: #d6d6d6; --quiet: #a3a3a3; --action: #fff; --on-action: #000;
+    color-scheme: dark;
+  }
+  .edge { display: none; } /* black doesn't run out into black */
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  .light { --surface: #000; --high: #141414; --line: #8a8a8a; --line-strong: #fff; --soft: #fff; --quiet: #d6d6d6; }
+}
+
+/* "look after your people." in two lines, and three on a phone. Its last word stops before the moon. */
+.hero .dots { --s: clamp(5.6px, calc((100vw - 2 * var(--gap)) / 48.4), 10px); max-width: calc(60 * var(--s)); }
+@media (min-width: 901px) { .hero .dots { --s: clamp(7.8px, 0.72vw, 10.6px); } }
+@media (min-width: 901px) { .hero .sub { font-size: clamp(17px, 1.65vw, 25px); } }
+.hero .fine { max-width: 31em; }
+
+/* A page of Manage, in a plain browser window */
+.window { margin: clamp(40px, 5vw, 64px) 0 0; }
+.window picture { display: block; overflow: hidden; border: 1px solid var(--line-strong); border-top: 0; border-radius: 0 0 16px 16px; }
+.window img { display: block; width: 100%; height: auto; }
+.window-bar {
+  display: flex; align-items: center; justify-content: center; height: 44px; border: 1px solid var(--line-strong); border-radius: 16px 16px 0 0;
+  background: var(--high); color: var(--quiet); font: 500 14px var(--mono); letter-spacing: -0.02em;
+}
+.window figcaption { margin-top: 14px; font-size: 15px; color: var(--quiet); }
+.light .rows-2 { margin-top: clamp(36px, 4vw, 56px); }
+.light .note { max-width: 44em; }
+.light section + section { scroll-margin-top: 56px; } /* these start at their heading, so leave room under the header */
+
+/* Three steps, between hairlines */
+.steps { margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; list-style: none; border-top: 1.5px solid var(--ink); }
+.steps > li { display: grid; grid-template-columns: 64px minmax(0, 1fr); padding: 36px 0 44px; border-bottom: 1px solid var(--line); }
+.step-n { font: 700 34px/1 var(--mono); letter-spacing: -0.06em; }
+.steps h3 { font-size: 22px; line-height: 1.25; letter-spacing: -0.04em; }
+.steps p { margin: 10px 0 0; max-width: 42em; color: var(--soft); }
+.steps strong { color: var(--ink); font-weight: 600; }
+.steps .store { margin-top: 24px; }
+.steps .qr { margin: 0; }
+.steps .btn { margin-top: 24px; }
+.steps .cells { margin-top: 28px; }
+.steps .cells h4 { margin: 0; font: 600 18px/1.3 var(--mono); letter-spacing: -0.03em; }
+@media (max-width: 1100px) { .steps .cells { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .steps > li { grid-template-columns: 1fr; gap: 14px; } }
