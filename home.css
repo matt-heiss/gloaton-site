@@ -388,12 +388,23 @@ section { padding: clamp(80px, 10vw, 144px) 0; }
 .w-dots i { width: 1.8cqw; height: 1.8cqw; border-radius: 50%; background: #5a5a5e; }
 .w-dots i.on { background: #fff; }
 
-/* Start */
-.wv-start { --top: #262626; padding: 5cqw 7cqw 4cqw; }
-.wv-start::before { height: 100%; background: linear-gradient(var(--top), #000 78%); }
-.wv-start .w-top { padding: 0; align-items: flex-start; margin-bottom: -5.5cqw; }
+/* Home, with its four choices, and Race, with the plan and start */
+.wv:is(.wv-home, .wv-start) { --top: #262626; padding: 5cqw 7.8cqw 4cqw; }
+.wv:is(.wv-home, .wv-start)::before { height: 100%; background: linear-gradient(var(--top), #000 78%); }
+.wv:is(.wv-home, .wv-start) .w-top { padding: 0; align-items: flex-start; margin-bottom: -5.5cqw; }
 .w-info { display: grid; place-items: center; width: 16cqw; height: 16cqw; border-radius: 50%; background: #3a3a3a; box-shadow: inset 0 0 0 0.4cqw rgba(255, 255, 255, 0.12); }
 .w-info svg { width: 8.6cqw; height: 8.6cqw; }
+.w-back { padding: 0; border: 0; color: inherit; }
+.wv-start .ws-title { text-align: right; }
+.wv-home > * { flex: none; } /* so History runs off the bottom, as on the watch */
+.wh-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 3.8cqw; margin-top: 3cqw; }
+.wh-tile, .wh-history { display: flex; align-items: center; justify-content: center; border: 0; background: linear-gradient(#333232, #232223); box-shadow: inset 0 0 0 0.3cqw rgba(255, 255, 255, 0.1); color: #fff; font-weight: 600; font-size: 6.2cqw; line-height: 1.2; white-space: nowrap; }
+.wh-tile { flex-direction: column; gap: 3.2cqw; height: 35.1cqw; padding: 1cqw 0 0; border-radius: 7.4cqw; transition: box-shadow 0.25s var(--ease); }
+.wh-tile.here { box-shadow: inset 0 0 0 0.9cqw #fff; }
+.wh-tile svg { width: 13cqw; height: 13cqw; }
+:is(.wh-tile, .wh-history) svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.wh-history { gap: 2.6cqw; height: 20cqw; margin-top: 3.8cqw; border-radius: 10cqw; font-size: 7cqw; }
+.wh-history svg { width: 8.6cqw; height: 8.6cqw; }
 .ws-title { margin-top: -2.5cqw; font-size: 7.6cqw; font-weight: 500; line-height: 1.2; color: #7c7c80; }
 .ws-card { margin-top: 3cqw; padding: 4cqw 3.6cqw; border-radius: 6.6cqw; background: linear-gradient(#333232, #232223); box-shadow: inset 0 0 0 0.3cqw rgba(255, 255, 255, 0.1); }
 .ws-plan { display: flex; justify-content: space-between; align-items: center; font-size: 5cqw; font-weight: 600; color: #d1d1d6; letter-spacing: 0.02em; }
