@@ -1335,7 +1335,7 @@ async function decideClaim(c, approve) {
     title: approve ? `Make ${who} a manager?` : `Decline ${who}’s claim?`,
     body: [
       h("p", {}, approve ? "Of " : "To run ", gymName(c.gym.apple_place_id), ` (${c.gym.place || "no city"}), as “${c.role}”.`,
-        approve ? " They can then edit its page: the description, website, Instagram and official club." : ""),
+        approve ? " They can then edit its page: the description, links and official club." : ""),
       note.el,
       willRead("They’ll get a notification:", approve
         ? "You can now edit your gym's page in Gloaton."
@@ -1425,6 +1425,8 @@ function openGym(g) {
     ...fact("Named by", `${plural(g.clubs, "club", "clubs")} · ${plural(g.upcoming_events, "upcoming event", "upcoming events")} · ${plural(g.coaches, "coach", "coaches")}`),
     ...fact("Description", g.description || "—"),
     ...fact("Website", g.website ? outLink(g.website) : "—"),
+    // Where Book a Class goes. Left out while the server doesn't send it.
+    ...("booking" in g ? fact("Booking page", g.booking ? outLink(g.booking) : "—") : []),
     ...fact("Instagram", g.instagram ? outLink(`https://www.instagram.com/${g.instagram}/`, `@${g.instagram}`) : "—"),
     ...fact("Official club", g.official_club?.name || "—"),
     ...fact("First picked by", g.first_picked_by ? `@${g.first_picked_by}` : "—"),
