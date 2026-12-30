@@ -1,5 +1,5 @@
 // "On your wrist": a working Gloaton race on the watch. The screens are drawn here, in the
-// app's layout, from a small race model. It opens where the app does, on four equal choices, and
+// app's layout, from a small race model. It opens where the app does, on six equal choices, and
 // Race opens the plan. Press to start and for every transition, turn the crown for Splits and
 // Totals, undo a press. Race time runs fast, so each segment's target comes up in
 // a few seconds; once you're past it, time slows so you can catch up. Behind the watch is a disc of
@@ -59,11 +59,12 @@
       <div class="ws-title">Gloaton</div>
       <div class="wh-tiles">
         <span class="wh-tile"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="15.4" cy="3.9" r="2.7" fill="currentColor" stroke="none"/><path d="M14.6 9.2 13 16.4M13 16.4l5.2-1.6-.6 5.4M13 16.4l-1 5-3 4.6"/><path d="m14.6 9.6-5.2 1.2-1 4M15 9.8l3.2 2.6 3.6-2.2" stroke-width="2.3"/></svg>Run + HIIT</span>
+        <span class="wh-tile wh-long"><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="currentColor" stroke="none"><rect x="-1.6" y="9.4" width="2.9" height="9.2" rx="1.4"/><rect x="2.7" y="5.6" width="5.4" height="16.8" rx="2.3"/><rect x="9.6" y="11.8" width="8.8" height="4.4" rx="0.8"/><rect x="19.9" y="5.6" width="5.4" height="16.8" rx="2.3"/><rect x="26.7" y="9.4" width="2.9" height="9.2" rx="1.4"/></g></svg>Lift Weights</span>
         <span class="wh-tile"><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="3.6" cy="6" r="2"/><circle cx="3.6" cy="14" r="2"/><circle cx="3.6" cy="22" r="2"/></g><path d="M9.6 6h15.6M9.6 14h15.6M9.6 22h15.6"/></svg>Sessions</span>
         <span class="wh-tile"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="16" r="10.2"/><path d="M14 16V10.4M14 5.6V2.4M10.8 2.2h6.4M21.6 8.2l1.8-1.8"/></svg>Tests</span>
         <button class="wh-tile" type="button" tabindex="-1" data-act="race"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 3v22.6"/><path d="M5 4.4c3.4-1.8 6.4-1.2 9.2 0s5.8 1.8 9.2 0v12c-3.4 1.8-6.4 1.2-9.2 0s-5.8-1.8-9.2 0z" fill="currentColor"/><path d="M9.6 6.7h4.2v3.4H9.6zM18 8h4v3.4h-4zM13.8 10.6H18V14h-4.2zM6 10.2h3.6v3.2H6z" fill="#2b2b2b" stroke="none"/></svg>Race</button>
+        <span class="wh-tile"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4.4 10.4a10.4 10.4 0 1 1-.8 4M3 5.4l1.2 5.4 5.4-1M14 8.4V14l3.8 2.8"/></svg>History</span>
       </div>
-      <div class="wh-history"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4.4 10.4a10.4 10.4 0 1 1-.8 4M3 5.4l1.2 5.4 5.4-1M14 8.4V14l3.8 2.8"/></svg>History</div>
     </div>
     <div class="wv wv-start">
       <div class="w-top"><button class="w-info w-back" type="button" tabindex="-1" data-act="home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.4 3.8 6.2 10l6.2 6.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="w-clock"></span></div>
